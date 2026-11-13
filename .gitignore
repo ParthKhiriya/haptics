@@ -12,7 +12,8 @@ env/
 venv/
 
 # Large dataset directory (root data directory only)
-/data/
+/dataset_108/
+/dataset_184/
 
 # Agent / Scratch / Diagnostic scripts
 extract_and_inspect.py
@@ -20,5 +21,6 @@ scripts/check_keys.py
 scripts/run_preprocessing_v2.py
 scripts/test_*.py
 scratch/
+.matplotlib_cache/
 *.tmp
 temp/

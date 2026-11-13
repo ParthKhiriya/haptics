@@ -16,8 +16,10 @@ dependencies = [
     "scikit-learn>=1.9.0",
     "scipy>=1.17.1",
     "soundfile>=0.14.0",
+    "pillow>=10.0.0",
     "torch",
     "torchaudio",
+    "torchvision",
     "tqdm>=4.70.0",
 ]
 
@@ -32,6 +34,7 @@ explicit = true
 [tool.uv.sources]
 torch = { index = "pytorch-cu121" }
 torchaudio = { index = "pytorch-cu121" }
+torchvision = { index = "pytorch-cu121" }
 
 [build-system]
 requires = ["uv_build>=0.12.0,<0.13.0"]
