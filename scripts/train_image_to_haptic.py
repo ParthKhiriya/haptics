@@ -74,6 +74,7 @@ def main():
         help="Path to pre-trained sliding decoder checkpoint for warm-start",
     )
     parser.add_argument("--save-dir", type=str, default="checkpoints")
+    parser.add_argument("--patience", type=int, default=10, help="Early stopping patience")
     args = parser.parse_args()
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -128,6 +129,7 @@ def main():
     criterion = HapticTextureLoss(sample_rate=16000).to(device)
 
     best_val_loss = float("inf")
+    patience_counter = 0
 
     for epoch in range(1, args.epochs + 1):
         model.train()
@@ -167,6 +169,7 @@ def main():
 
         if val_metrics["loss_total"] < best_val_loss:
             best_val_loss = val_metrics["loss_total"]
+            patience_counter = 0
             full_ckpt_path = save_dir / "best_image_to_haptic.pt"
             dec_ckpt_path = save_dir / "best_image_decoder.pt"
 
@@ -184,6 +187,11 @@ def main():
             )
             torch.save(model.decoder.state_dict(), dec_ckpt_path)
             print(f"  --> Saved new best model to {full_ckpt_path} (Val Loss: {best_val_loss:.4f})")
+        else:
+            patience_counter += 1
+            if patience_counter >= args.patience:
+                print(f"[*] Early stopping triggered after {args.patience} epochs with no improvement.")
+                break
 
 
 if __name__ == "__main__":
