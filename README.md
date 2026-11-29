@@ -1,84 +1,104 @@
 # Cross-Modal Audio-to-Tactile Synthesis for Surface Textures (BTP)
-## Continuous Controlled Sliding & Controlled Tap Synthesis (`controlled-sliding` Branch)
+## Continuous Controlled Sliding Interaction (`controlled-sliding` Branch)
 
 > **B.Tech Project:** Understanding Multisensory Information to Build Perception of Object Properties  
 > **Author:** Parth Khiriya ([b23ee1051@iitj.ac.in](mailto:b23ee1051@iitj.ac.in))  
 > **Institution:** Indian Institute of Technology Jodhpur (IITJ)  
-> **Status:** Publication-Grade Validated Baseline (Phase 2.4)
+> **Status:** Phase 2.4 Publication-Grade Controlled Sliding Baseline (Benchmark Validated)
 
 ---
 
 ## 📑 Table of Contents
 1. [Executive Overview](#-executive-overview)
-2. [Dataset & Physical Principles](#-dataset--physical-principles)
+2. [Dataset & Continuous Sliding Physics](#-dataset--continuous-sliding-physics)
    - [LMT Haptic Texture Database](#lmt-haptic-texture-database-tum-cbm)
-   - [Physics of Surface Interaction: Tap vs. Sliding](#physics-of-surface-interaction-tap-vs-sliding)
-   - [Human Vibrotactile Mechanoreceptor Bandwidth](#human-vibrotactile-mechanoreceptor-bandwidth)
+   - [Physics of Continuous Sliding Friction](#physics-of-continuous-sliding-friction)
+   - [Human Vibrotactile Mechanoreceptor Bandwidth (30–800 Hz)](#human-vibrotactile-mechanoreceptor-bandwidth-30800-hz)
 3. [Existing State-of-the-Art (SOTA) & Their Limitations](#-existing-state-of-the-art-sota--their-limitations)
-   - [Overview of Existing Methods](#overview-of-existing-methods)
-   - [The 5 Fundamental Failure Modes of SOTA on Texture Haptics](#the-5-fundamental-failure-modes-of-sota-on-texture-haptics)
-4. [Our Architectures: Physically Grounded Dual-Modality Synthesis](#-our-architectures-physically-grounded-dual-modality-synthesis)
-   - [Continuous Controlled Sliding Architecture (Phase 2.4)](#1-continuous-controlled-sliding-architecture-phase-24)
-   - [Controlled Tap Architecture (TransientSEANet)](#2-controlled-tap-architecture-transientseanet)
-   - [Structural Comparison: Tap vs. Sliding Decoders](#structural-comparison-tap-vs-sliding-decoders)
+   - [Overview of Existing Audio-to-Haptic Models](#overview-of-existing-audio-to-haptic-models)
+   - [The 5 Critical Failure Modes of SOTA on Sliding Textures](#the-5-critical-failure-modes-of-sota-on-sliding-textures)
+4. [Our Architecture: Phase 2.4 Publication-Grade Decoder](#-our-architecture-phase-24-publication-grade-decoder)
+   - [End-to-End System Pipeline](#end-to-end-system-pipeline)
+   - [Vectorized 1-Sample FFT Alignment & Polarity Locking](#1-vectorized-1-sample-fft-alignment--polarity-locking)
+   - [Unbiased Spectral Tilt & STFT Conditioning](#2-unbiased-spectral-tilt--stft-conditioning)
+   - [Dual-Stream Neural Decoding Core (`SlidingSEANetDecoder`)](#3-dual-stream-neural-decoding-core-slidingseanetdecoder)
+   - [Output Signal Conditioning & Zero-Phase Bandpass](#4-output-signal-conditioning--zero-phase-bandpass)
+   - [Multi-Domain Objective Formulation (`SlidingTextureLoss`)](#5-multi-domain-objective-formulation-slidingtextureloss)
 5. [Quantitative Benchmark Results](#-quantitative-benchmark-results)
-   - [Progression Across Sliding Overhaul Phases (N = 200)](#progression-across-sliding-overhaul-phases-n--200)
-   - [Per-Class Material Performance Breakdown](#per-class-material-performance-breakdown-phase-24-n--200)
-   - [Controlled Tap Final Benchmark Results (N = 186)](#controlled-tap-final-benchmark-results-n--186)
+   - [Overall Progression Across Overhaul Phases (N = 200)](#overall-progression-across-overhaul-phases-n--200)
+   - [Per-Class Material Performance Breakdown (Phase 2.4, N = 200)](#per-class-material-performance-breakdown-phase-24-n--200)
    - [Visual Evidence & Evaluation Plots](#visual-evidence--evaluation-plots)
 6. [Comprehensive Comparison: SOTA vs. Our Architecture](#-comprehensive-comparison-sota-vs-our-architecture)
 7. [Repository Structure & Reproducibility Pipeline](#-repository-structure--reproducibility-pipeline)
+8. [Citation & Acknowledgements](#-citation--acknowledgements)
 
 ---
 
 ## 📖 Executive Overview
 
-During physical interaction with textured objects, touch and sound are intrinsically coupled. When a human finger or rigid tool explores a surface, normal collisions and lateral friction shear forces excite mechanical stress waves in the tool, which are transduced simultaneously as:
-- **Contact Acoustics (`sound`):** Airborne pressure waves capturing contact mechanics, resonant modes, and high-frequency friction hiss.
-- **Vibrotactile Acceleration (`accel`):** High-frequency 1D/3D skin-tool acceleration stimulating cutaneous mechanoreceptors in human fingertips.
+During continuous tool-mediated exploration of textured surfaces, friction between a rigid tool-tip and micro-surface asperities induces complex mechanical vibrations in the tool. These vibrations are transduced simultaneously as:
+- **Contact Acoustics (`sound`):** Airborne pressure waves capturing contact mechanics, resonant modes, and high-frequency friction hiss (1.0s @ 16 kHz).
+- **Vibrotactile Normal Acceleration (`accelDFT`):** High-rate 1D surface-normal vibrations stimulating cutaneous mechanoreceptors in the human fingertip (0.3s @ 16 kHz).
 
-This repository provides a self-contained, publication-grade implementation for synthesizing **perceptually aligned, physically grounded 1D vibrotactile acceleration signals directly from surface contact audio**. We address both primary interaction modalities defined in tactile literature:
-1. **Continuous Controlled Sliding:** Sustained lateral friction vibration across surface micro-asperities ($a_{\text{DFT}}$, 0.3s @ 16 kHz).
-2. **Controlled Tap:** Discrete normal impact shockwaves followed by structural damped modal ringdown ($a_{\text{Tap}}$, 1.0s @ 16 kHz).
+This repository provides a self-contained, publication-grade implementation for **synthesizing high-fidelity 1D continuous vibrotactile acceleration waveforms directly from contact sliding audio**.
 
 ```
-                      ┌──────────────────────────────────────────┐
-                      │        Surface Contact Audio             │
-                      │    (16 kHz Contact Microphone Recording)  │
-                      └────────────────────┬─────────────────────┘
-                                           │
-                    ┌──────────────────────┴──────────────────────┐
-                    │                                             │
-                    ▼                                             ▼
-       ┌───────────────────────────┐                ┌───────────────────────────┐
-       │   Continuous Sliding      │                │      Controlled Tap       │
-       │   Acoustic Friction Hiss  │                │    Impact Shock Wave      │
-       └────────────┬──────────────┘                └─────────────┬─────────────┘
-                    │                                             │
-                    ▼                                             ▼
-       ┌───────────────────────────┐                ┌───────────────────────────┐
-       │ Acoustic-Guided SEANet    │                │ Transient SEANet          │
-       │ 40-Band Filterbank (FIR)  │                │ Damped Modal Resonators   │
-       │ MultiScale Dilated TCN    │                │ Exp Decay + FiLM Head     │
-       │ Coherent Waveform Stream  │                │ Discrete Onset Alignment  │
-       └────────────┬──────────────┘                └─────────────┬─────────────┘
-                    │                                             │
-                    ▼                                             ▼
-       ┌───────────────────────────┐                ┌───────────────────────────┐
-       │  accelDFT (0.3s @ 16 kHz) │                │  accelTap (1.0s @ 16 kHz) │
-       │  LSD: 3.07 dB | RMS: 0.99 │                │  LSD: 3.45 dB | Env: 0.97 │
-       └───────────────────────────┘                └───────────────────────────┘
+                    ┌───────────────────────────┐
+                    │ Raw Contact Audio (1.0s)  │
+                    │      16 kHz Sampling      │
+                    └─────────────┬─────────────┘
+                                  │
+                   ┌──────────────┴──────────────┐
+                   │                             │
+                   ▼                             ▼
+       ┌───────────────────────┐   ┌───────────────────────────┐
+       │ Frozen EnCodec (1.5k) │   │ Differentiable STFT Bins  │
+       │  Latent Sequences     │   │ & Unbiased Spectral Tilt  │
+       └───────────┬───────────┘   └─────────────┬─────────────┘
+                   │                             │
+                   └──────────────┬──────────────┘
+                                  ▼
+                   ┌─────────────────────────────┐
+                   │ Acoustic-Guided SEANet      │
+                   │ FiLM + BiLSTM Sequence Core │
+                   └──────────────┬──────────────┘
+                                  ▼
+                   ┌─────────────────────────────┐
+                   │ 40-Band Butterworth         │
+                   │ Coherent Filterbank         │
+                   │ (28–800 Hz, Unit Basis)     │
+                   └──────────────┬──────────────┘
+                                  ▼
+                   ┌─────────────────────────────┐
+                   │ Differentiable Modal Shaper │
+                   │  & MultiScale Envelope TCN  │
+                   └──────────────┬──────────────┘
+                                  ▼
+                   ┌─────────────────────────────┐
+                   │ Coherent Waveform Stream    │
+                   │ + Soft-Knee Crest Limiter   │
+                   └──────────────┬──────────────┘
+                                  ▼
+                   ┌─────────────────────────────┐
+                   │ 12th-Order Zero-Phase Filter│
+                   │  & Linear RMS Calibrator    │
+                   └──────────────┬──────────────┘
+                                  ▼
+                   ┌─────────────────────────────┐
+                   │ Synthesized accelDFT (0.3s) │
+                   │  16 kHz, Unit RMS = 1.0     │
+                   └─────────────────────────────┘
 ```
 
 ---
 
-## 🔬 Dataset & Physical Principles
+## 🔬 Dataset & Continuous Sliding Physics
 
 ### LMT Haptic Texture Database (TUM CBM)
-All experiments are conducted on the benchmark **LMT Haptic Texture Database** recorded at the Technical University of Munich (TUM Chair of Cognitive Business Materials).
+All experiments are conducted using continuous sliding recordings from the **LMT Haptic Texture Database** recorded by the Chair of Cognitive Business Materials at the Technical University of Munich (TUM CBM).
 
-- **Taxonomy:** 108 distinct physical surfaces categorized into **8 material classes**:
-  - `C1 (Wood)`: beech, oak, pine, plywood, multiplex, veneer (88 valid validation pairs)
+- **Taxonomy:** 108 physical materials spanning **8 material classes**:
+  - `C1 (Wood)`: beech, oak, pine, plywood, multiplex, veneer (88 validation pairs)
   - `C2 (Paper/Fabric)`: denim, linen, silk, velvet, corduroy, cardboard (24 pairs)
   - `C3 (Polymers/Plastics)`: acrylic, PVC, rubber, silicone, structured plastic (28 pairs)
   - `C4 (Foam)`: polyurethane, polyester, sponges (7 pairs)
@@ -86,61 +106,59 @@ All experiments are conducted on the benchmark **LMT Haptic Texture Database** r
   - `C6 (Stone/Ceramic)`: granite, marble, tiles, rough brick (31 pairs)
   - `C7 (Metal)`: aluminum, brass, copper, perforated steel mesh (12 pairs)
   - `C8 (Glass)`: frosted glass, ribbed glass, smooth silicate glass (6 pairs)
-- **Data Splits:** Exactly 1,000 valid pairs split into **800 train** and **200 stratified validation** samples (`seed=42`).
-- **Instrumentation:** Recordings performed via a rigid metal probe attached to a high-precision 3-axis computer-controlled gantry:
-  - *Accelerometer:* 3-axis PCB Piezotronics sensor at the tool-tip (10 kHz).
-  - *Microphone:* High-bandwidth contact audio sensor positioned near the tool holder (44.1 kHz).
-  - *Coordinate Mapping:* 3-axis accelerometer outputs are rotated into the tool-normal coordinate system via the official TUM `DFT321` projection matrix to produce scalar 1D acceleration normal to the surface plane.
+- **Split Protocol:** Exactly 1,000 valid continuous sliding pairs split into **800 train** and **200 stratified validation** samples (`seed=42`).
+- **Sensor Hardware & Coordinate Transformation:**
+  - *Tool-Tip Accelerometer:* High-bandwidth 3-axis PCB Piezotronics accelerometer (10 kHz).
+  - *Microphone:* Contact audio microphone recording near the tool clamping assembly (44.1 kHz).
+  - *Normal Acceleration Projection (`DFT321`):* The 3-axis accelerometer signals are rotated into the tool-normal coordinate system using the TUM `DFT321` projection matrix to produce scalar 1D acceleration normal to the contact plane.
+  - *Standardized Working Rate:* Both modalities are resampled to **16 kHz**, yielding 16,000 samples for 1.0s audio and 4,800 samples for 0.3s target acceleration.
 
-### Physics of Surface Interaction: Tap vs. Sliding
+### Physics of Continuous Sliding Friction
 
-| Physical Attribute | Controlled Tap Interaction | Continuous Controlled Sliding |
-| :--- | :--- | :--- |
-| **Contact Mechanism** | Single normal collision; momentum transfer creates an impulsive shockwave followed by structural free decay. | Lateral friction shear; probe micro-tip collides continuously with surface micro-asperities. |
-| **Excitation Type** | Initial-value problem (impulsive Dirac delta excitation). | Continuous driven non-stationary stochastic process ($f_{\text{vib}} = v / \lambda$). |
-| **Signal Duration** | **1.0 second @ 16 kHz (16,000 samples)**. | **0.3 second @ 16 kHz (4,800 samples)**. |
-| **Temporal Profile** | Highly transient: sharp onset spike (first 5–15 ms) followed by exponential modal ringdown ($e^{-\zeta \omega t}$). | Stationary / quasi-stationary: continuous envelope with high-frequency micro-bursts and steady RMS energy. |
-| **Hardness vs. Roughness** | Primary perceptual dimension is **Hardness** (encoded in peak shock amplitude and decay rate). | Primary perceptual dimension is **Roughness** (encoded in spectral distribution and friction burst density). |
+Unlike discrete tapping (which is an initial-value impulsive collision followed by exponential structural ringdown), continuous sliding is a **driven non-stationary stochastic process**:
 
 ```
-Controlled Tap (Impulsive Shockwave)         Controlled Sliding (Continuous Stochastic Friction)
-      Amplitude                                   Amplitude
-         ▲                                           ▲
-      1.0│  ▲ Shockwave Onset                     0.5│   ▲  ▲  ▲ Micro-Asperity Bursts
-         │ / \                                       │  / \/ \/ \  (Stationary Envelope)
-         │/   \  Exponential Decay                   │ /         \
-         │     \__                                   │/           \___
-      0.0└────────\──────────► Time (1.0s)        0.0└────────────────► Time (0.3s)
+        F_N (Normal Force)
+           │
+           ▼
+    [ Tool-Tip ] ────► Traversal Velocity v
+   ════════════════════════════════════════ Surface Asperities
+     ▲  ▲    ▲      ▲   ▲     ▲  ▲
+     │  │    │      │   │     │  │      Continuous Micro-Collisions:
+   Micro-peaks produce broadband shear & friction vibrations: f = v / lambda
 ```
 
-### Human Vibrotactile Mechanoreceptor Bandwidth
-Human fingertip skin perceives vibrations through four classes of mechanoreceptors. For tool-mediated texture exploration, two receptors dominate:
-1. **Meissner's Corpuscles (FAI):** Sensitive to low-frequency flutter vibrations from **10 Hz to 60 Hz** (micro-slip detection).
-2. **Pacinian Corpuscles (FAII):** Extremely sensitive to high-frequency acceleration vibrations from **60 Hz to 800 Hz**, with peak physical sensitivity around **250–300 Hz**.
+1. **Micro-Asperity Collisions:** As the probe moves at traversal velocity $v$ over surface roughness wavelength $\lambda$, the fundamental excitation frequency is given by $f_{\text{vib}} = v / \lambda$.
+2. **Stationary Energy with Micro-Bursts:** The signal does not have a single onset or decay. It maintains steady-state root-mean-square (RMS) energy throughout the 0.3s duration, punctuated by rapid (4–16 ms) micro-asperity friction bursts.
+3. **Perceptual Roughness Encoding:** Surface roughness is primarily perceived through the **spectral power distribution** and the **rate of high-frequency friction bursts**, making exact spectral power density (PSD) matching critical.
+
+### Human Vibrotactile Mechanoreceptor Bandwidth (30–800 Hz)
+Human skin mechanoreceptors on fingertips process vibrotactile stimuli through two primary receptor channels:
+1. **Meissner's Corpuscles (FAI):** Sensitive to low-frequency skin flutter from **10 Hz to 60 Hz** (detecting slip and gross surface waves).
+2. **Pacinian Corpuscles (FAII):** Highly sensitive to high-frequency acceleration vibrations from **60 Hz to 800 Hz**, with peak physical sensitivity around **250–300 Hz**.
 
 > [!IMPORTANT]
 > **The 800 Hz Perceptual Ceiling:**  
-> Human mechanoreceptors have an absolute physiological cutoff at **~800 Hz**. Any signal energy above 800 Hz in raw accelerometer traces represents non-tactile hardware resonance or acoustic sensor noise floor. Therefore, publication-grade tactile modeling **must strictly concentrate loss and synthesis in the 30–800 Hz band** while completely attenuating out-of-band energy.
+> Human fingertips possess **zero mechanoreceptive sensitivity above 800 Hz**. Any high-frequency signal energy above 800 Hz present in raw accelerometer traces is non-tactile hardware sensor noise or airborne acoustic hiss picked up by the sensor cable. Consequently, a publication-grade model **must concentrate all modeling capacity strictly in the 30–800 Hz band** while completely attenuating out-of-band energy.
 
 ---
 
 ## 🏛 Existing State-of-the-Art (SOTA) & Their Limitations
 
-### Overview of Existing Methods
-Audio-to-haptic synthesis has recently garnered interest in multimedia and VR:
+### Overview of Existing Audio-to-Haptic Models
 
 1. **Sound2Hap (Li & Seifi, CHI '26):**
-   - The foundational modern baseline for audio-to-vibrotactile generation.
-   - *Architecture:* Employs Meta's frozen **EnCodec** (24 kHz) audio neural codec as an encoder, paired with a lightweight **SEANet** decoder (2-layer LSTM followed by residual transposed convolution upsampling blocks and LeakyReLU activations).
-   - *Training Objective:* Optimized on human perceptual ratings using broad multi-scale STFT magnitude loss.
+   - The primary modern baseline for audio-to-vibrotactile synthesis.
+   - *Architecture:* Uses a frozen 24 kHz **EnCodec** (Meta AI) neural audio encoder producing 128-dimensional latent embeddings at 75 Hz, paired with a lightweight **SEANet** decoder (2-layer BiLSTM followed by residual transposed convolution upsampling blocks and LeakyReLU activations).
+   - *Training Loss:* Multi-scale STFT magnitude loss trained on environmental sounds and human subjective perceptual ratings.
 2. **HapticGen (Sung et al., CHI '25):**
-   - Autoregressive discrete token generation from textual descriptions using EnCodec discrete codebooks.
+   - Uses an autoregressive transformer over EnCodec discrete codebooks for text-to-vibration generation.
 3. **VibNet (Biomimetic Deep Learning):**
-   - Supervised classification/regression predicting subjective adjectives (roughness, hardness) rather than synthesizing raw high-rate continuous acceleration waveforms.
+   - Focuses on classifying emotional or subjective perceptual dimensions (e.g., perceived roughness) from recorded vibrations rather than continuous high-rate signal synthesis.
 
-### The 5 Fundamental Failure Modes of SOTA on Texture Haptics
+### The 5 Critical Failure Modes of SOTA on Sliding Textures
 
-When standard SOTA architectures (like Sound2Hap) are applied to continuous texture sliding, they encounter severe degradation:
+When SOTA architectures (such as Sound2Hap) are applied to continuous texture sliding, they suffer from severe degradation across 5 distinct failure modes:
 
 ```
 [Audio Input] ──► [Frozen EnCodec] ──► [Standard SEANet Transposed Conv] ──► SOTA Output
@@ -152,135 +170,173 @@ When standard SOTA architectures (like Sound2Hap) are applied to continuous text
 ```
 
 1. **Speech Codec Formant Prior Bias (Centroid Pile-Up):**
-   EnCodec was pretrained on speech and music corpora. Its discrete latent codebook exhibits strong inductive bias clustering energy in speech formant bands (**300–600 Hz**). When decoding smooth or low-friction surfaces (glass, polymers) whose physical vibrations lie below 200 Hz, SOTA decoders suffer a **spectral centroid pile-up at 380–460 Hz**, failing to reproduce low-frequency tactile signatures.
+   EnCodec was pretrained exclusively on human speech and music. Its discrete codebook strongly biases latent representations toward speech formant frequencies (**300–600 Hz**). When predicting smooth or low-friction surfaces (acrylic, glass, silicone) whose physical friction vibrations peak below 200 Hz, SOTA decoders suffer an artificial **centroid pile-up at 380–460 Hz**, failing to synthesize true low-frequency textures.
 2. **Local Carrier Whitening (Erased Micro-Asperity Bursts):**
-   SOTA models apply frame-wise normalization or local-RMS whitening to latent feature maps. While standard in speech vocoding, this completely destroys the rapid (4–16 ms) micro-asperity friction bursts characteristic of rough textures (corduroy, granite, wood).
-3. **Out-of-Band Stopband Leakage (>9% Energy >800 Hz):**
-   Standard ConvTranspose layers with `Hardtanh` non-linearities generate high-frequency harmonic distortion. SOTA decoders leak up to **9.1% of total energy above 800 Hz**, fitting raw hardware accelerometer noise instead of true human-perceptible touch.
+   SOTA models apply frame-wise local-RMS normalization ($x / \text{RMS}_{\text{local}}$) to latent feature maps. While standard in speech vocoding, this completely destroys the rapid 4–16 ms friction bursts that distinguish rough textures (wood grain, coarse fabrics, stone) from smooth surfaces.
+3. **Out-of-Band Stopband Leakage (>9.1% Noise >800 Hz):**
+   Standard ConvTranspose layers with `Hardtanh` non-linearities generate strong harmonic distortion. SOTA decoders leak over **9.1% of total energy above 800 Hz**, causing the model to learn and amplify non-tactile hardware sensor noise rather than human-perceptible vibrotactile signals.
 4. **Resonant Modal Peak Blurring:**
-   Pure convolutional upsampling lacks explicit resonator banks or frequency-domain shaping. As a result, narrow structural resonance peaks ($15.625\text{ Hz}$ Welch bins) characteristic of metals, wood grain, and ceramics are smeared across broad frequency bands.
-5. **Phase Decoherence & Near-Zero PCC:**
-   SOTA relies solely on stochastic latent upsampling without a phase-coherent residual path. Across continuous sliding runs, this causes phase cancellation, resulting in near-zero Pearson Correlation ($PCC \approx +0.0004$) and degraded signal-to-noise ratios ($SNR < -1.7\text{ dB}$).
+   Pure transposed convolutions lack dedicated frequency-domain filterbanks. Consequently, narrow structural resonance peaks ($15.625\text{ Hz}$ Welch bins) characteristic of stiff materials (metals, granite, ceramics) are smoothed and blurred across adjacent frequency bands.
+5. **Phase Decoherence & Near-Zero PCC ($+0.0004$):**
+   SOTA decoders rely entirely on stochastic latent upsampling without a phase-coherent residual path. Over continuous sliding runs, this leads to complete phase cancellation, resulting in near-zero Pearson Correlation ($PCC \approx +0.0004$) and poor signal-to-noise ratios ($SNR < -1.7\text{ dB}$).
 
 ---
 
-## ⚡ Our Architectures: Physically Grounded Dual-Modality Synthesis
+## ⚡ Our Architecture: Phase 2.4 Publication-Grade Decoder
 
-To overcome the failure modes of SOTA, we developed specialized, physically motivated architectures for both continuous sliding and discrete tapping.
+To resolve all 5 failure modes of SOTA, Phase 2.4 introduces the **Acoustic-Guided Hybrid Coherent + Dual-Resolution SEANet Decoder** (`SlidingSEANetDecoder`).
 
 ---
 
-### 1. Continuous Controlled Sliding Architecture (Phase 2.4)
-
-Implemented in `src/models/decoder_sliding.py`, the **SlidingSEANetDecoder** bridges stochastic texture synthesis with deterministic phase coherence through a **Dual-Stream** design:
+### End-to-End System Pipeline
 
 ```mermaid
 flowchart TD
-    subgraph Preprocessing["Vectorized Preprocessing & Alignment"]
-        AUD_RAW["Raw Audio (1.0s @ 44.1 kHz)"] --> AUD_16K["Resample to 16 kHz (16,000 samples)"]
-        ACC_RAW["Raw accelDFT (0.3s @ 10 kHz)"] --> ACC_16K["DFT321 Normal Projection (4,800 samples)"]
-        AUD_16K & ACC_16K --> FFT_ALIGN["Vectorized 1-Sample FFT Alignment<br>(30-800 Hz Band-Matched Correlation in O(N log N))"]
-        FFT_ALIGN --> POLARITY["In-Phase Polarity Locking & Tanh Compression"]
-        POLARITY --> GT_RMS["Strict Unit-RMS Target (RMS = 1.000)"]
+    subgraph DataPrep["1. Preprocessing & Temporal Alignment"]
+        A["Raw Contact Audio<br>(1.0s @ 44.1 kHz)"] --> B["Resample to 16 kHz<br>(16,000 samples)"]
+        C["Raw accelDFT (3-axis)<br>(0.3s @ 10 kHz)"] --> D["DFT321 Normal Projection<br>& Resample to 16 kHz (4,800 samples)"]
+        B & D --> E["Vectorized 1-Sample FFT Alignment<br>(30-800 Hz Band-Matched Correlation)"]
+        E --> F["Polarity In-Phase Locking<br>& Soft Tanh Outlier Compression"]
+        F --> G["Strict Unit-RMS Ground Truth<br>(RMS = 1.000)"]
     end
 
-    subgraph FeatureExtractor["Acoustic & Latent Conditioning"]
-        AUD_16K --> ENCODEC["Frozen EnCodec (24 kHz, 1.5 kbps)<br>128-dim Latents (23 frames)"]
-        AUD_16K --> STFT_FEAT["64-bin Differentiable STFT Spectrum (20-4000 Hz)"]
-        AUD_16K --> TILT_FEAT["Unbiased Relative dB Tilt & Energy Ratios"]
-        AUD_16K --> ENV_FEAT["16-Band Sub-Band Envelopes (30-800 Hz)"]
+    subgraph FeatureExtract["2. Audio Representation Extraction"]
+        B --> H["Frozen EnCodec Neural Codec<br>(24 kHz, 1.5 kbps -> 128-dim Latents)"]
+        B --> I["Acoustic Spectral Extractor<br>(64-bin Differentiable STFT: 20-4000 Hz)"]
+        B --> J["Unbiased Spectral Tilt Extractor<br>(Low/High Energy Ratio, Relative dB)"]
+        B --> K["16-Band Sub-Band Envelope Filterbank<br>(30-800 Hz Tactile Spectrum)"]
     end
 
-    subgraph DualStreamDecoder["SlidingSEANetDecoder (Phase 2.4)"]
-        ENCODEC & STFT_FEAT & TILT_FEAT --> BACKBONE["BiLSTM + Self-Attention Sequence Core<br>with Acoustic FiLM Conditioning"]
-        BACKBONE --> UPSAMPLE["Anti-Checkerboard Upsampling<br>(Linear Interp + Dilated ResBlocks with Snake Beta)"]
+    subgraph NeuralDecoder["3. SlidingSEANetDecoder (Dual-Stream)"]
+        H & I & J --> L["BiLSTM + Self-Attention Backbone<br>with Acoustic FiLM Conditioning"]
+        L --> M["Multi-Stage Anti-Checkerboard<br>Upsampling (Scale = 160x)"]
         
-        UPSAMPLE --> STREAM1["Stream 1: Stochastic Filterbank<br>• 40-Band Butterworth FIR (28-800 Hz)<br>• Global-Std Variance Normalization<br>• Learned Spectral Tilt Gate (No +0.05 Floor)<br>• Differentiable Fine Modal Shaper (50 Welch + 232 rFFT bins)"]
-        UPSAMPLE & ENV_FEAT --> ENVTCN["MultiScale Envelope Fusion TCN<br>(Dilations: 1, 2, 4, 8 for 4ms, 16ms, 64ms Tracking)"]
-        UPSAMPLE & AUD_16K --> STREAM2["Stream 2: Coherent Waveform Stream<br>• Phase-Coherent Tactile Convolutional Residual<br>• High-Frequency Timing Preservation"]
+        M --> N["Stream 1: Stochastic Filterbank<br>• 40-Band Butterworth FIR (28-800 Hz)<br>• Global-Std Variance Normalization<br>• Differentiable Fine Modal Shaper"]
+        M & K --> O["MultiScale Envelope Fusion TCN<br>(4ms, 16ms, 64ms Tracking)"]
+        M & B --> P["Stream 2: Coherent Waveform Stream<br>• Phase-Coherent Tactile Residual<br>• High-Frequency Detail Translation"]
         
-        STREAM1 & ENVTCN & STREAM2 --> FUSION["Stream Softmax Gating & Master Envelope Modulation"]
-        FUSION --> LIMITER["Soft-Knee Crest Limiter: tau * tanh(x / tau)"]
-        LIMITER --> POST_BP["12th-Order Zero-Phase FFT Bandpass (30-800 Hz)"]
-        POST_BP --> CALIB["Linear Unit-RMS Calibration Head"]
-        CALIB --> OUT_SLIDING["Synthesized accelDFT (0.3s @ 16 kHz)"]
+        N & O & P --> Q["Stream Gating & Master Envelope Modulation"]
+        Q --> R["Soft-Knee Crest Limiter (tau in [3.35, 4.30])"]
+        R --> S["12th-Order Zero-Phase FFT Bandpass (30-800 Hz)"]
+        S --> T["Linear Unit-RMS Calibration Head"]
+    end
+
+    subgraph OutputLoss["4. Synthesized Haptic Output & Loss Optimization"]
+        T --> U["Synthesized accelDFT (0.3s @ 16 kHz)<br>Peak Ratio: 1.011x | RMS Ratio: 0.990"]
+        U & G --> V["SlidingTextureLoss<br>• Exact 1024-pt Welch PSD Loss (15.6 Hz bins)<br>• 10x Resonant Modal Peak Weighting<br>• Outlier Centroid Loss (2.2x weight < 260 Hz)<br>• 1D Wasserstein CDF Distance<br>• Stride-1 Multi-Scale Envelope Loss<br>• Multi-Band Scale-Invariant PCC Loss"]
     end
 ```
 
-#### Core Architectural Innovations in Phase 2.4:
-1. **Vectorized 1-Sample FFT Alignment & Polarity Locking (`src/data/preprocess_sliding.py`):**
-   Stripping high-frequency air hiss (`>800 Hz`) and evaluating all 11,200 alignment offsets in $\mathcal{O}(N \log N)$ via FFT across 64, 256, and 1024 RMS envelopes. Locks accelerometer polarity in-phase before training.
-2. **Unbiased Spectral Tilt Conditioning:**
-   Injects relative dB slope and low-to-high energy ratios directly from raw audio without z-score flattening, allowing low-centroid surfaces (plastics, glass) to synthesize without speech-formant artifacts.
-3. **40-Band Filterbank Strictly in `[28, 800 Hz]` with Global-Std Normalization:**
-   Replaces local carrier whitening with global standard-deviation normalization. This preserves 100% of the rapid 4–16 ms friction micro-bursts caused by surface asperities.
-4. **Learned Spectral Tilt Gate (No Arbitrary Floor):**
-   Removes the $+0.05$ ($-26\text{ dB}$) floor present in earlier models, permitting smooth surfaces to attenuate high-frequency bands by $>50\text{ dB}$ and eliminating the 380–460 Hz pile-up.
-5. **Differentiable Fine Spectral Shaper:**
-   Injects narrow resonant modal corrections directly into Welch and rFFT bins, matching sharp physical material peaks ($15.625\text{ Hz}$ resolution).
-6. **MultiScale Envelope Fusion TCN:**
-   A 4-stage dilated temporal convolutional network ($d = 1, 2, 4, 8$) with skip connections directly to acoustic sub-band envelopes, resolving envelope loss plateaus.
-7. **Direct Phase-Coherent Waveform Residual Stream:**
-   A convolutional translation path feeding filtered tactile sub-band audio directly into the output mix, boosting Pearson Correlation ($PCC$) and SNR.
-8. **Soft-Knee Limiter Applied BEFORE Zero-Phase Bandpass:**
-   A calibrated soft-knee limiter ($\tau \cdot \tanh(x / \tau)$) controls peak spikes. Crucially, applying the 12th-order zero-phase bandpass **after** the non-linearity strips 100% of harmonic distortion above 800 Hz.
+---
 
-#### Exact Welch PSD Loss Formulation (`src/models/loss_sliding.py`):
-$$\mathcal{L}_{\text{total}} = 2.5 \mathcal{L}_{\text{Welch}} + 1.8 \mathcal{L}_{\text{PeakWelch}} + 0.8 \mathcal{L}_{\text{Centroid}} + 0.4 \mathcal{L}_{\text{Spread}} + 0.6 \mathcal{L}_{\text{Wasserstein}} + 1.2 \mathcal{L}_{\text{Env}} + 0.25 \mathcal{L}_{\text{PCC}} + 0.5 \mathcal{L}_{\text{RMS}}$$
-- **Exact 1024-pt Welch Loss ($\mathcal{L}_{\text{Welch}}$):** Replicates `scipy.signal.welch` (Hanning window, 50% overlap, 15.625 Hz bins).
-- **Resonant Peak Loss ($\mathcal{L}_{\text{PeakWelch}}$):** $10\times$ penalty on the top 5 dominant PSD peaks.
-- **Outlier Centroid Loss ($\mathcal{L}_{\text{Centroid}}$):** $2.2\times$ penalty for errors on surfaces with ground-truth centroids below 260 Hz.
-- **1D Spectral Wasserstein Distance ($\mathcal{L}_{\text{Wasserstein}}$):** Earth Mover's Distance on normalized cumulative PSD distributions.
+### 1. Vectorized 1-Sample FFT Alignment & Polarity Locking
+Implemented in `src/data/preprocess_sliding.py`:
+- **The Problem:** The raw contact audio recording is 1.0s, while the target haptic acceleration recording is a 0.3s slice. High-frequency airborne hiss (`1–8 kHz`) previously corrupted cross-correlation, causing temporal drift.
+- **The Solution:**
+  1. Both audio and acceleration are filtered through a 4th-order zero-phase Butterworth bandpass (`30–800 Hz`) and an auxiliary low-frequency filter (`30–350 Hz`).
+  2. Multi-scale envelope cross-correlation evaluates all 11,200 candidate 1-sample shifts $\tau$ in $\mathcal{O}(N \log N)$ via FFT:
+     $$\mathcal{F}^{-1}\{\mathcal{F}(e_{\text{audio}}) \cdot \mathcal{F}^*(e_{\text{haptic}})\}$$
+  3. Accelerometer polarity is evaluated against both $+\hat{a}$ and $-\hat{a}$ to lock the phase to in-phase polarity before training.
+  4. Outlier amplitude compression is applied with $4.2 \cdot \tanh(x / 4.2)$, followed by strict unit-RMS normalization:
+     $$x_{\text{norm}} = \frac{x_{\text{comp}}}{\sqrt{\frac{1}{T}\sum_{t=1}^T x_{\text{comp}}^2(t)}} \implies \text{RMS} = 1.000$$
 
 ---
 
-### 2. Controlled Tap Architecture (`TransientSEANet`)
+### 2. Unbiased Spectral Tilt & STFT Conditioning
+To break EnCodec's speech-formant bias:
+- **64-Bin Differentiable STFT Log-Power Spectrum ($20–4000\text{ Hz}$):** Extracted directly from raw contact audio to provide explicit physical roughness cues.
+- **Unbiased Spectral Tilt Conditioning:** Computes relative low-to-high energy ratios ($E_{30-250} / E_{30-800}$) and relative spectral dB tilt without z-score flattening, preserving low-frequency energy on smooth surfaces.
+- **16-Band Sub-Band Envelope Filterbank:** Extracts instant acoustic envelopes across 16 sub-bands within $30–800\text{ Hz}$ to inform the envelope tracking networks.
 
-For discrete impact contact, the signal is dominated by a sudden impulse and decaying structural resonances. Implemented in `src/models/decoder.py` on the `controlled-tap` branch:
+---
+
+### 3. Dual-Stream Neural Decoding Core (`SlidingSEANetDecoder`)
+Implemented in `src/models/decoder_sliding.py`:
 
 ```mermaid
 flowchart LR
-    Z["EnCodec Latents (75 frames)"] --> BASE["Base SEANet Decoder<br>(LSTM + ConvTranspose Upsampling)"]
-    BASE --> Y_BASE["Base Waveform"]
-    
-    Z --> FILM_HEAD["Transient Envelope Modulator (FiLM)<br>Predicts Gamma(t), Beta(t), Log-Gain"]
-    Y_BASE & FILM_HEAD --> Y_MOD["Transient-Sharpened Impact Waveform"]
-    
-    Z --> MODAL_HEAD["Damped Modal Resonator Bank<br>K=16 Log-Spaced Resonators (15-900 Hz)"]
-    MODAL_HEAD --> Y_MODAL["Damped Sinusoidal Modes:<br>exp(-zeta * omega * t) * sin(omega * t + phi)"]
-    
-    Y_MOD & Y_MODAL --> OUT_TAP["Synthesized accelTap (1.0s @ 16 kHz)<br>y_out = y_mod + tanh(alpha) * y_modal"]
+    subgraph Inputs
+        Z["EnCodec Latents (23 frames)"]
+        AC["Acoustic Conditioning (646-dim)"]
+        ENV["Acoustic Envelopes (16 bands)"]
+        AUD["Contact Audio (4,800 samples)"]
+    end
+
+    subgraph Backbone
+        Z --> LSTM["BiLSTM + Self-Attention<br>+ FiLM Modulation"]
+        LSTM --> UP["Anti-Checkerboard Upsampler<br>(Linear Interp + Dilated ResBlocks)"]
+    end
+
+    subgraph Stream1["Stream 1: Stochastic Filterbank Stream"]
+        UP --> CAR["40-Band Filterbank (28-800 Hz)<br>Global-Std Normalization"]
+        AC --> GAIN["Band Gain Predictor<br>+ Learned Spectral Tilt Gate"]
+        CAR & GAIN --> MIX1["Band Synthesis"]
+        MIX1 --> SHAPER["Differentiable Fine Spectral Shaper<br>(50 Welch + 232 rFFT Bins)"]
+    end
+
+    subgraph Stream2["Stream 2: Direct Coherent Stream"]
+        UP & AUD --> COH["Phase-Coherent Waveform Head<br>(Convolutional Residual Path)"]
+    end
+
+    subgraph EnvelopeTracking["Envelope Modulation"]
+        UP & ENV --> TCN["MultiScale Envelope Fusion TCN<br>(Dilations: 1, 2, 4, 8 + Residual Skips)"]
+        TCN --> BENV["Band Envelopes"]
+        TCN --> MENV["Master Envelope"]
+        BENV -.-> MIX1
+    end
+
+    subgraph FusionLimiter["Output Formatting"]
+        SHAPER & COH --> GATE["Stream Gating (Softmax)"]
+        GATE --> MENVMUX["Master Envelope Modulation"]
+        MENVMUX --> LIM["Soft-Knee Crest Limiter<br>tau * tanh(x / tau)"]
+        LIM --> FILT["12th-Order Zero-Phase Bandpass<br>(30-800 Hz FFT Filter)"]
+        FILT --> RMS["Linear RMS Calibration Head"]
+        RMS --> OUT["Synthesized accelDFT"]
+    end
 ```
 
-#### Key Components of the Tap Decoder:
-1. **Damped Modal Resonator Bank:**
-   Explicitly synthesizes $K = 16$ structural modes as exponentially decaying sinusoids:
-   $$h_k(t) = \exp(-\zeta_k \omega_k t) \cdot \sin(\omega_k t + \phi_k)$$
-   Frequencies $\omega_k$ are initialized logarithmically across $[15, 900\text{ Hz}]$ and dynamically perturbed via latent-conditioned offsets.
-2. **Transient Envelope Modulator (FiLM):**
-   Applies dynamic affine transformations ($\gamma(t) \cdot y(t) + \beta(t)$) paired with a residual 1D convolution to produce sharp onset spikes ($< 10\text{ ms}$).
-3. **Decoupled Impact Hardness Gain Head:**
-   Predicts log-peak amplitude directly from pooled latent statistics, capturing hardness variations spanning soft foams to rigid metals.
+#### Detailed Breakdown of Decoder Modules:
+1. **40-Band Butterworth FIR Filterbank (`28–800 Hz`) with Global-Std Normalization:**
+   Spans 40 center frequencies distributed logarithmically across the tactile band. Instead of local-RMS whitening, each band carrier is normalized by its global standard deviation, preserving 100% of short-term friction bursts.
+2. **Learned Spectral Tilt Gate (Removing the $+0.05$ Floor):**
+   Dynamically parameterizes spectral slope, curvature, and temperature. Removing the $+0.05$ ($-26\text{ dB}$) floor allows smooth materials to attenuate high-frequency energy by $>50\text{ dB}$, eliminating the 380–460 Hz centroid pile-up.
+3. **Differentiable Fine Spectral Shaper:**
+   Injects narrow resonant modal corrections directly into 50 Welch modal bins and 232 rFFT bins, matching sharp physical material peaks with $15.625\text{ Hz}$ resolution.
+4. **MultiScale Envelope Fusion TCN:**
+   A 4-stage dilated temporal convolutional network ($d = 1, 2, 4, 8$) with skip connections directly to acoustic sub-band envelopes, resolving envelope loss plateaus at 4ms, 16ms, and 64ms.
+5. **Direct Phase-Coherent Waveform Residual Stream:**
+   A convolutional translation path feeding filtered tactile sub-band audio directly into the output mix, boosting Pearson Correlation ($PCC$) and SNR.
 
 ---
 
-### Structural Comparison: Tap vs. Sliding Decoders
+### 4. Output Signal Conditioning & Zero-Phase Bandpass
+1. **Soft-Knee Crest Limiter:**
+   $$\hat{y}_{\text{lim}} = \tau \cdot \tanh\left(\frac{y}{\tau}\right), \quad \tau \in [3.35, 4.30]$$
+   Prevents flat-top clipping spikes while preserving natural peak dynamics.
+2. **Post-Limiting 12th-Order Zero-Phase FFT Bandpass (`30–800 Hz`):**
+   Applying the zero-phase bandpass **after** the non-linear limiter strips 100% of high-frequency harmonic distortion above 800 Hz, ensuring a **$1.048\times$ Tactile Band Energy Ratio**.
+3. **Linear Unit-RMS Calibration Head:**
+   Predicts a fine-tuning scalar gain to lock output energy strictly to unit RMS ($0.990 \pm 0.015$).
 
-| Component | Controlled Tap (`TransientSEANet`) | Continuous Controlled Sliding (`SlidingSEANet`) |
-| :--- | :--- | :--- |
-| **Target Output** | 1.0s @ 16 kHz (16,000 samples) | 0.3s @ 16 kHz (4,800 samples) |
-| **Resonance Synthesis** | $K=16$ Damped Exponential Sinusoids ($e^{-\zeta \omega t} \sin(\omega t)$) | 40-Band Butterworth FIR Filterbank + Fine Modal Shaper |
-| **Envelope Modeling** | Global parametric decay envelope (FiLM transient head) | MultiScale Dilated TCN ($d=1, 2, 4, 8$) tracking 4–64 ms bursts |
-| **Phase Coherence** | Deterministic modal trigger at onset $t_0$ | Direct Phase-Coherent Waveform Residual Stream |
-| **Bandwidth Enforcement** | Post-generation modal mix | 12th-Order Zero-Phase FFT Bandpass (30–800 Hz) post-limiting |
-| **Dynamic Range** | Dynamic scale preservation (hardness-encoded peak ratio) | Strict Unit-RMS Normalization ($1.000$) with soft-knee limiter |
-| **Loss Optimization** | Multi-Scale STFT + Logarithmic Decay + Onset Peak Loss | Exact 1024-pt Welch PSD + Wasserstein CDF + Stride-1 Envelope |
+---
+
+### 5. Multi-Domain Objective Formulation (`SlidingTextureLoss`)
+Implemented in `src/models/loss_sliding.py`:
+$$\mathcal{L}_{\text{total}} = 2.5 \mathcal{L}_{\text{Welch}} + 1.8 \mathcal{L}_{\text{PeakWelch}} + 0.8 \mathcal{L}_{\text{Centroid}} + 0.4 \mathcal{L}_{\text{Spread}} + 0.6 \mathcal{L}_{\text{Wasserstein}} + 1.2 \mathcal{L}_{\text{Env}} + 0.25 \mathcal{L}_{\text{PCC}} + 0.5 \mathcal{L}_{\text{RMS}}$$
+
+- **Exact 1024-pt Welch PSD Loss ($\mathcal{L}_{\text{Welch}}$):** Replicates `scipy.signal.welch` (Hanning window, 50% overlap, 15.625 Hz resolution) across full and tactile bands.
+- **Resonant Modal Peak Loss ($\mathcal{L}_{\text{PeakWelch}}$):** $10\times$ penalty on the top 5 dominant PSD peaks, preventing spectral blurring.
+- **Outlier-Weighted Centroid Loss ($\mathcal{L}_{\text{Centroid}}$):** $2.2\times$ penalty for errors on surfaces with ground-truth centroids below 260 Hz, eliminating low-frequency pile-up.
+- **1D Spectral Wasserstein Distance ($\mathcal{L}_{\text{Wasserstein}}$):** Earth Mover's Distance between normalized cumulative spectral distributions:
+  $$\mathcal{L}_{\text{Wasserstein}} = \frac{1}{K} \sum_{k=1}^K |F_{\text{pred}}(f_k) - F_{\text{gt}}(f_k)|$$
+- **Stride-1 Multi-Scale Envelope Loss ($\mathcal{L}_{\text{Env}}$):** Computes Pearson correlation of local-RMS envelopes at scales 64, 128, 256, 512, and 1024 samples.
+- **Multi-Band Scale-Invariant PCC Loss ($\mathcal{L}_{\text{PCC}}$):** Drives positive phase alignment in low and mid tactile bands.
 
 ---
 
 ## 📊 Quantitative Benchmark Results
 
-### Progression Across Sliding Overhaul Phases ($N = 200$)
+### Overall Progression Across Overhaul Phases ($N = 200$)
 Evaluated strictly on independent, stratified validation instances across all 8 LMT material classes ($N = 200$ pairs):
 
 | Metric | Phase 2.1 (Baseline) | Phase 2.2 (Stochastic) | Phase 2.3 (Acoustic-Guided) | **Phase 2.4 (Publication-Grade)** | Ideal |
@@ -299,6 +355,8 @@ Evaluated strictly on independent, stratified validation instances across all 8 
 | **Full-Band LSD (0–8 kHz)** | $12.48 \pm 13.25\text{ dB}$ | $5.58 \pm 1.65\text{ dB}$ | $3.59 \pm 1.77\text{ dB}$ | **$5.30 \pm 1.94\text{ dB}$** (12th-ord stopband) | $\to 0.0$ |
 | **SPQI-Lite (Weighted LSD)** | $6.11 \pm 1.15$ | $5.87 \pm 1.04$ | $3.54 \pm 0.75$ | **$5.68 \pm 0.90$** | $\to 0.0$ |
 
+---
+
 ### Per-Class Material Performance Breakdown (Phase 2.4, $N = 200$)
 
 | Class | Name | Count | PCC | RMSE | SNR (dB) | Peak Ratio | Tactile LSD (dB) | PSD CosSim | SPQI-Lite |
@@ -315,22 +373,6 @@ Evaluated strictly on independent, stratified validation instances across all 8 
 > [!NOTE]
 > **Key Finding on Material Classes:**  
 > High-friction, structured surfaces (C5 Carpet/Leather, C6 Stone, C8 Structured Glass) achieve superior spectral convergence, reaching **PSD Cosine Similarities $> 0.82$** and **Tactile LSDs as low as $2.44\text{ dB}$**. Highly compliant fabrics (C2) yield the highest time-domain phase tracking with a mean **PCC of $+0.110$** (and individual sample peaks exceeding $+0.50$).
-
-### Controlled Tap Final Benchmark Results ($N = 186$)
-Evaluated on the independent tap validation set (`controlled-tap` branch):
-
-| Category | Metric | Baseline (Sound2Hap) | **Our TransientSEANet** | Ideal |
-|:---|:---|:---:|:---:|:---:|
-| **Envelope Tracking** | Envelope Corr (64 / 4ms) | 0.7142 | **0.9275** | $\to 1.0$ |
-| | Envelope Corr (256 / 16ms) | 0.7951 | **0.9577** | $\to 1.0$ |
-| | Envelope Corr (1024 / 64ms) | 0.8410 | **0.9705** | $\to 1.0$ |
-| **Spectral Fidelity** | Tactile Band LSD (30–800Hz) | 4.82 dB | **3.45 dB** (med **2.48 dB**) | $\to 0.0$ |
-| | PSD Cosine Similarity | 0.6210 | **0.8100** | $\to 1.0$ |
-| | Spectral Centroid Delta | 84.12 Hz | **36.95 Hz** | $\to 0.0$ |
-| **Time & Energy** | Peak Amplitude Ratio | 0.5420 | **1.1688** | $\to 1.0$ |
-| | RMS Energy Ratio | 0.4912 | **0.8264** | $\to 1.0$ |
-| | Tactile Band Energy Ratio (50–300Hz) | 0.6120 | **0.8496** | $\to 1.0$ |
-| | Pearson Correlation (PCC) | +0.0410 | **+0.2327** | $\to 1.0$ |
 
 ---
 
