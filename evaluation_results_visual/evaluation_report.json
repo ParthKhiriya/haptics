@@ -1,0 +1,261 @@
+{
+  "checkpoint": "best_image_to_haptic.pt",
+  "mode": "multimodal",
+  "split": "test",
+  "num_samples_evaluated": 368,
+  "working_sr": 16000,
+  "haptic_length": 4800,
+  "summary": {
+    "pearson_correlation": {
+      "mean": 0.037317769787319856,
+      "std": 0.05731209601840798,
+      "median": 0.03441789001226425
+    },
+    "rmse": {
+      "mean": 1.326040473645148,
+      "std": 0.04771000517761726,
+      "median": 1.3275026082992554
+    },
+    "snr_db": {
+      "mean": -2.44889285982303,
+      "std": 0.3134325670179185,
+      "median": -2.460707664489746
+    },
+    "peak_amplitude_ratio": {
+      "mean": 0.9715786262943938,
+      "std": 0.22922382657492021,
+      "median": 0.9329646454359458
+    },
+    "rms_ratio": {
+      "mean": 0.9101421531841143,
+      "std": 0.02555868812792129,
+      "median": 0.9125048426930363
+    },
+    "env_corr_64": {
+      "mean": 0.34017501382724097,
+      "std": 0.10440383505518734,
+      "median": 0.34098581969738007
+    },
+    "env_corr_256": {
+      "mean": 0.47982620018149685,
+      "std": 0.17550899117120908,
+      "median": 0.5015363395214081
+    },
+    "env_corr_1024": {
+      "mean": 0.6212333863469489,
+      "std": 0.2698120950793851,
+      "median": 0.6900538504123688
+    },
+    "log_spectral_distance": {
+      "mean": 3.969812287908533,
+      "std": 1.491275444528078,
+      "median": 3.7861794233322144
+    },
+    "lsd_tactile_band": {
+      "mean": 3.3483287951220637,
+      "std": 0.9354937673968611,
+      "median": 3.1110146045684814
+    },
+    "tactile_band_energy_ratio": {
+      "mean": 0.8589696567879038,
+      "std": 0.08311644626619921,
+      "median": 0.8560367213913604
+    },
+    "spectral_convergence": {
+      "mean": 0.7108858846451925,
+      "std": 0.12148802834742535,
+      "median": 0.6938379406929016
+    },
+    "spectral_centroid_delta_hz": {
+      "mean": 74.8386989367696,
+      "std": 65.81239466167774,
+      "median": 56.68104129761966
+    },
+    "spectral_flatness_delta": {
+      "mean": 1.7817958732959852e-05,
+      "std": 0.0001328250645360753,
+      "median": 1.192414117667795e-06
+    },
+    "psd_cosine_similarity": {
+      "mean": 0.6900436487048864,
+      "std": 0.14260040814421476,
+      "median": 0.7336155772209167
+    },
+    "frequency_weighted_mse": {
+      "mean": 5.934181437784796e-08,
+      "std": 6.972929976855934e-08,
+      "median": 3.844486329285246e-08
+    },
+    "spqi_lite": {
+      "mean": 3.9641459992398387,
+      "std": 0.8785876371576539,
+      "median": 3.80564546585083
+    }
+  },
+  "per_class_summary": {
+    "C1 (Wood)": {
+      "count": 176,
+      "pearson_correlation": 0.030262242375597867,
+      "rmse": 1.3341851031238383,
+      "snr_db": -2.504361790689555,
+      "peak_amplitude_ratio": 0.9307620120473061,
+      "rms_ratio": 0.9156397990379801,
+      "env_corr_64": 0.3429692532359199,
+      "env_corr_256": 0.4529217778366398,
+      "env_corr_1024": 0.6156360411762514,
+      "log_spectral_distance": 4.090037992732092,
+      "lsd_tactile_band": 3.2300841821865602,
+      "tactile_band_energy_ratio": 0.880269939295392,
+      "spectral_convergence": 0.7138930955393747,
+      "spectral_centroid_delta_hz": 68.6379160858848,
+      "spectral_flatness_delta": 2.5844219742700922e-05,
+      "psd_cosine_similarity": 0.6923275364732201,
+      "frequency_weighted_mse": 6.330835427105118e-08,
+      "spqi_lite": 3.8885655159300025
+    },
+    "C2 (Biodegradable/Fabric)": {
+      "count": 48,
+      "pearson_correlation": 0.04803594861004967,
+      "rmse": 1.3049966072042782,
+      "snr_db": -2.3111019444962344,
+      "peak_amplitude_ratio": 1.0164726922551581,
+      "rms_ratio": 0.890774203796988,
+      "env_corr_64": 0.3609454755981763,
+      "env_corr_256": 0.523917224102964,
+      "env_corr_1024": 0.6592489182949066,
+      "log_spectral_distance": 4.044945200284322,
+      "lsd_tactile_band": 3.6839513132969537,
+      "tactile_band_energy_ratio": 0.8276520426396653,
+      "spectral_convergence": 0.7420858244101206,
+      "spectral_centroid_delta_hz": 97.79205897168181,
+      "spectral_flatness_delta": 6.0543619587368385e-06,
+      "psd_cosine_similarity": 0.6549091891696056,
+      "frequency_weighted_mse": 4.206176984489218e-08,
+      "spqi_lite": 4.297890722751617
+    },
+    "C3 (Polymers/Rubber)": {
+      "count": 36,
+      "pearson_correlation": 0.046654758619196296,
+      "rmse": 1.3201096885734134,
+      "snr_db": -2.4084836377037897,
+      "peak_amplitude_ratio": 0.9383081898744785,
+      "rms_ratio": 0.9100067044359835,
+      "env_corr_64": 0.2901503681722615,
+      "env_corr_256": 0.5017583119269047,
+      "env_corr_1024": 0.583333121612668,
+      "log_spectral_distance": 3.9639404813448587,
+      "lsd_tactile_band": 3.726239674621158,
+      "tactile_band_energy_ratio": 0.8675437938813538,
+      "spectral_convergence": 0.7625255352920957,
+      "spectral_centroid_delta_hz": 108.88504604987028,
+      "spectral_flatness_delta": 1.254304763165237e-06,
+      "psd_cosine_similarity": 0.6139458190235827,
+      "frequency_weighted_mse": 4.78717892487484e-08,
+      "spqi_lite": 3.941079298655192
+    },
+    "C4 (Ceramics)": {
+      "count": 8,
+      "pearson_correlation": 0.06023313710466027,
+      "rmse": 1.3115933537483215,
+      "snr_db": -2.353557124733925,
+      "peak_amplitude_ratio": 0.9479109403669891,
+      "rms_ratio": 0.911416096811876,
+      "env_corr_64": 0.3623089976608753,
+      "env_corr_256": 0.6022776439785957,
+      "env_corr_1024": 0.7603264451026917,
+      "log_spectral_distance": 3.7805216312408447,
+      "lsd_tactile_band": 3.132452219724655,
+      "tactile_band_energy_ratio": 0.8066787308788194,
+      "spectral_convergence": 0.6216943487524986,
+      "spectral_centroid_delta_hz": 32.81095252230828,
+      "spectral_flatness_delta": 9.948606688681139e-06,
+      "psd_cosine_similarity": 0.7878758162260056,
+      "frequency_weighted_mse": 3.3654813824668395e-08,
+      "spqi_lite": 3.7252472937107086
+    },
+    "C5 (Glasses)": {
+      "count": 8,
+      "pearson_correlation": 0.006499289651401341,
+      "rmse": 1.3418089002370834,
+      "snr_db": -2.551473170518875,
+      "peak_amplitude_ratio": 0.9317481322440073,
+      "rms_ratio": 0.9010161741873366,
+      "env_corr_64": 0.28453078866004944,
+      "env_corr_256": 0.5261438488960266,
+      "env_corr_1024": 0.8676655143499374,
+      "log_spectral_distance": 2.948108747601509,
+      "lsd_tactile_band": 2.93834188580513,
+      "tactile_band_energy_ratio": 0.8107517100479069,
+      "spectral_convergence": 0.6345231682062149,
+      "spectral_centroid_delta_hz": 28.433254832991203,
+      "spectral_flatness_delta": 1.2577748549347234e-06,
+      "psd_cosine_similarity": 0.7746392786502838,
+      "frequency_weighted_mse": 3.027257444720988e-08,
+      "spqi_lite": 3.48195743560791
+    },
+    "C6 (Stones)": {
+      "count": 56,
+      "pearson_correlation": 0.04211203697403627,
+      "rmse": 1.3238504081964493,
+      "snr_db": -2.4318207779100964,
+      "peak_amplitude_ratio": 0.9510947873021334,
+      "rms_ratio": 0.9108353872867241,
+      "env_corr_64": 0.3283778065815568,
+      "env_corr_256": 0.4565111871010491,
+      "env_corr_1024": 0.5162939530065549,
+      "log_spectral_distance": 3.76786393565791,
+      "lsd_tactile_band": 3.1817123932497844,
+      "tactile_band_energy_ratio": 0.8415337963891043,
+      "spectral_convergence": 0.6608691758343151,
+      "spectral_centroid_delta_hz": 59.226365637708035,
+      "spectral_flatness_delta": 2.6135615506461818e-05,
+      "psd_cosine_similarity": 0.7446915400879723,
+      "frequency_weighted_mse": 6.337519147565323e-08,
+      "spqi_lite": 3.9957818559237888
+    },
+    "C7 (Metals)": {
+      "count": 24,
+      "pearson_correlation": 0.045081336778821424,
+      "rmse": 1.3254509617884953,
+      "snr_db": -2.4411736130714417,
+      "peak_amplitude_ratio": 1.1446359515172508,
+      "rms_ratio": 0.916047705490154,
+      "env_corr_64": 0.3506831017633279,
+      "env_corr_256": 0.49833433888852596,
+      "env_corr_1024": 0.7129987366497517,
+      "log_spectral_distance": 3.9084282219409943,
+      "lsd_tactile_band": 3.612969030936559,
+      "tactile_band_energy_ratio": 0.8476991723768826,
+      "spectral_convergence": 0.7560294171174368,
+      "spectral_centroid_delta_hz": 92.65230983338648,
+      "spectral_flatness_delta": 1.8800877465234105e-06,
+      "psd_cosine_similarity": 0.630392345910271,
+      "frequency_weighted_mse": 1.0448781528893392e-07,
+      "spqi_lite": 3.9367005427678428
+    },
+    "C8 (Composites)": {
+      "count": 12,
+      "pearson_correlation": 0.03728351773073276,
+      "rmse": 1.319072186946869,
+      "snr_db": -2.3980183601379395,
+      "peak_amplitude_ratio": 1.2822660655050682,
+      "rms_ratio": 0.8975766509420651,
+      "env_corr_64": 0.42256254454453784,
+      "env_corr_256": 0.5915383522709211,
+      "env_corr_1024": 0.7141363124052683,
+      "log_spectral_distance": 3.7961089611053467,
+      "lsd_tactile_band": 3.2718654672304788,
+      "tactile_band_energy_ratio": 0.817027791106502,
+      "spectral_convergence": 0.6405551582574844,
+      "spectral_centroid_delta_hz": 68.0168265520093,
+      "spectral_flatness_delta": 6.1911805744330195e-06,
+      "psd_cosine_similarity": 0.7680385361115137,
+      "frequency_weighted_mse": 3.20858815072711e-08,
+      "spqi_lite": 4.194862723350525
+    }
+  },
+  "baseline_comparison": {
+    "controlled_sliding_available": true,
+    "controlled_sliding_checkpoint": "best_sliding_decoder.pt"
+  }
+}

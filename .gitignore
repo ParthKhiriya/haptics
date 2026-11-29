@@ -24,3 +24,5 @@ scratch/
 .matplotlib_cache/
 *.tmp
 temp/
+
+checkpoints/best_image_to_haptic.pt
