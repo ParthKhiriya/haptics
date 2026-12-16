@@ -189,3 +189,36 @@ Software target **12-23** (2–3 days beyond 12-20 are allowed; quality first). 
   6.11 dB, because the old references were optimistic and used a different average.
 - The §4 table values (2.90 / 6.11 / 8.19 and B1's 39 %) are superseded. B1 is recomputed per fold on
   Day 2 with this rule.
+
+---
+
+## Amendment 2026-12-16 (Day 2): baseline details and table v1
+
+**Details fixed before any model exists:**
+- **B0** has two variants (Sound2Hap §4.2): frequency shifting (Okazaki) and envelope on a 200 Hz carrier
+  (HapticGen-style, re-implemented from the description).
+  - Level: Sound2Hap normalises to a fixed RMS, which has no unit here. Instead, one global gain is fitted
+    on the training recordings (median level difference); level differences between sounds are kept.
+- **B2** has one variant per embedding. B2-I retrieves the nearest training *material* (image embedding
+  averaged over its crops) and outputs its medoid recording.
+- **Variant rule:** where a baseline has variants, S1 uses the one with the lower **validation** raw LSD
+  (unseen folds). All variants are reported.
+- **Synthesis (D8):** one noise draw per test recording, scored as played. All spectral methods use the
+  same seed per recording. The draw itself costs about 1 dB LSD (measured).
+
+**Table v1** (unseen materials, 184 materials, mean over materials; full table: `results/baselines/summary.md`):
+
+| Method | LSD raw | LSD shape | Closed gap raw / shape |
+|---|---|---|---|
+| Floor / ceiling | 9.28 / 3.99 | 4.06 / 2.60 | 0 % / 100 % |
+| B0 frequency shift (selected) | 23.38 | 15.99 | −266 % / −817 % |
+| B1 global mean | 6.82 | 3.03 | 46 % / 71 % |
+| B2-A retrieval, log-mel statistics | 6.06 | 3.53 | 61 % / 37 % |
+
+- B0 is far worse than a wrong material: its energy sits only in 150–400 Hz, and it is 15–33 dB too low
+  elsewhere. Its role is the perceptual comparison (S4), where it is the "no-learning default".
+- B2 with plain log-mel statistics already reaches 61 % (S2 is ≤ 6.11 dB). **So S2 alone is a weak bar;
+  S1 (beat B2 significantly) is the real test.** S2 stays as frozen.
+- Retrieval beats B1 on raw LSD (p_holm = 0.02) but is worse on shape: one real recording carries its
+  own random detail, while a mean spectrum is smooth.
+- Pretrained-embedding variants (B2-A, B2-I, B2-AI) are added when the encoders are downloaded.

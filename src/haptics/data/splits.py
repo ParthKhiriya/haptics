@@ -8,7 +8,7 @@ Primary: **unseen-material 5-fold cross-validation.**
 * Inside each fold, 15 % of the training groups (stratified by class) are held out for validation:
   model selection and early stopping only. Test folds are never used for any choice.
 
-Secondary: **seen-material, held-out piece** (amended 2026-12-16; awaiting confirmation).
+Secondary: **seen-material, held-out piece** (docs/05 amendment A1, decided 2026-12-16).
 * Many LMT-184 instances are overlapping windows of one recording (vibration cut every 0.5 s, sound
   every 0.34 s), so holding out an "instance" is not enough. The unit is the *joint piece*: recordings
   in different joint pieces share no vibration and no sound samples (metadata.py).

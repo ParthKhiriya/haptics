@@ -8,6 +8,7 @@
 python scripts/prepare_lmt184.py     # 1. raw .mat -> cache (~30 min, once) + meta/lmt184_recordings.csv
 python scripts/make_splits.py        # 2. splits/*.json (frozen; same seed -> same files)
 python scripts/reference_bounds.py   # 3. ceiling / floor / S2 target -> results/
+python scripts/run_baselines.py      # 4. B0, B1, B2 on both splits -> results/baselines/ (~2 min)
 python -m pytest                     # unit tests + data tests
 ```
 
@@ -27,6 +28,10 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `metrics.py` | **Frozen** metrics: LSD raw/shape, band errors, centroid, level, closed gap, retrieval rank. |
 | `stats.py` | **Frozen** aggregation and tests: per-material means, Wilcoxon + Holm, bootstrap CI. |
 | `references.py` | Ceiling and floor per recording. |
+| `synthesis.py` | Predicted log-PSD → waveform: white noise shaped by the spectrum (D8). Same seed per test recording for every method. |
+| `features.py` | Audio log-mel (16 kHz, 64 bands, 25 ms / 10 ms) and its clip statistics. |
+| `baselines.py` | B0 (frequency shift, carrier), B1 (global mean), B2 (retrieval with any embedding). Interface `fit(ctx, train_idx)` / `predict(ctx, idx) -> (waveform, spectrum)`, which our models will follow too. |
+| `evaluation.py` | Shared harness: fits each method per fold, scores val + test distinct recordings, frozen aggregation, Wilcoxon + Holm comparisons. |
 
 ## Committed outputs
 
@@ -35,10 +40,11 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `meta/lmt184_recordings.csv` | 920 rows of derived metadata (no signals) |
 | `meta/lmt184_shared_samples.csv` | every pair of windows that share samples (vibration or sound), with lag |
 | `splits/unseen_material_5fold.json` | the primary split |
-| `splits/seen_material_heldout_piece.json` | the secondary split (leak-free, 53 materials; awaiting decision, docs/05 A1) |
+| `splits/seen_material_heldout_piece.json` | the secondary split (leak-free, 53 materials; docs/05 A1, decided 2026-12-16) |
 | `results/reference_bounds*.{json,csv}` | ceiling, floor, S2 target |
+| `results/baselines/` | per-recording scores per split, `summary.json`, `summary.md` (the baseline table) |
 
-`cache/` (the signals) is git-ignored: anyone with the dataset can rebuild it.
+`cache/` (signals, features, B0 conversions, embeddings) is git-ignored: anyone with the dataset can rebuild it.
 
 ## Tests (`tests/`)
 

@@ -521,7 +521,10 @@ Engineering defaults (not decisions, just how I will write it unless you object)
 - In parallel (Parth / teammate): Tactonic datasheet or frequency-response measurement; ethics approval and participant recruitment.
 - Quality first: if a step needs more time, the plan moves, not the standard. If B4 or B5 cannot be made to train properly, we report exactly what was tried.
 
----|---|---|
+Original plan (superseded by the table above, kept for the record):
+
+| Date | Work | Output |
+|---|---|---|
 | 12-15 | Freeze decisions; split files; data loader (dedup + aligned list); metric module; reference bounds (done today) | `splits/`, tests pass |
 | 12-16 | B0, B1, B2 (audio and image retrieval); cache image embeddings | baseline table v1 |
 | 12-17 | Our audio model: clip-level and frame-level (D6 ablation); actuator measured | audio results on 5 folds |
@@ -563,4 +566,5 @@ Engineering defaults (not decisions, just how I will write it unless you object)
     - No separate validation set: hyperparameters come from the primary protocol.
 - **Recommendation: (b).** It keeps the in-distribution vs unseen comparison, and it is leak-free.
   Caveat: the 53 materials are not a random sample (they are the ones recorded in several pieces).
-- **Decision:** ______
+- **Decision (Parth, 2026-12-16): (b).** The secondary split is the leak-free held-out piece on 53 materials
+  (`splits/seen_material_heldout_piece.json`). Results on it are labelled "seen materials, 53 of 184".

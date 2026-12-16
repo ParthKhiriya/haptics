@@ -107,7 +107,11 @@ ambitious one that is not finished.
    - **Day 1 (2026-12-16): done.** Data pipeline, splits, frozen metrics/stats, reference bounds and
      29 tests. Code guide: `docs/07_code_guide.md`.
      - Amendments: docs/06 (aggregation rule; ceiling excludes overlapping windows; S2 = raw LSD ≤ 6.11 dB).
-     - Open decision: docs/05 A1, the secondary split (recommended: leak-free, 53 materials).
+     - docs/05 A1 decided: the secondary split is the leak-free held-out piece on 53 materials.
+   - **Day 2 (2026-12-16): in progress.** B0 (2 variants), B1, B2-A (log-mel) done on both splits:
+     `results/baselines/summary.md`, details in the docs/06 Day 2 amendment.
+     - Unseen, raw LSD: B0 23.4, B1 6.82 (46 %), B2-A log-mel 6.06 (61 %). S2 alone is weak; S1 vs B2 is the real bar.
+     - Pending: pretrained embeddings (AST audio; DINOv2-S / ResNet-50 image) need the user's OK to download.
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 
