@@ -270,3 +270,14 @@ simple neighbour average. Parth decided to add it before any model exists.
 - k = 20 is the edge of the grid. The grid stays fixed (it was set before the run), so B3 may be
   slightly under-tuned; this is noted, not changed.
 - AST is better than log-mel on the seen split (4.39 dB), but log-mel transfers better to new materials.
+
+---
+
+## Amendment 2026-12-16 (Day 3): a second reference for averaging models (post hoc)
+
+- Found after the first test run of our model, so it is labelled **post hoc** and changes no criterion.
+- The ceiling (another real recording, 3.99 dB) is not an upper bound for a method that outputs an average
+  spectrum: the **exact material mean** of the other, sample-disjoint recordings scores **3.72 / 2.45 dB**
+  (raw / shape, synthesised like every spectral method).
+- We report both scales: closed gap to the ceiling (frozen) and B1 → oracle mean (fair for averaging
+  models). Day 3 result: our model 93 % / 80 %; B3 82 % / 60 %.

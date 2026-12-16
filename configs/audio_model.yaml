@@ -1,0 +1,16 @@
+# Hyperparameters of our audio CNN (src/haptics/models/audio_methods.py, CNNConfig).
+# Tuned on the unseen-material VALIDATION folds only; every trial is in results/audio_models/tuning_log.jsonl.
+# FROZEN 2026-12-16 before `run_audio_models.py final` scored any test fold.
+# Trials (val raw LSD, M1 / M2): defaults 4.34 / 4.18; width 32 4.23 / 4.13; dropout 0.5 4.30 / 4.21;
+# lr 1e-3 4.33 / 4.28; weight decay 0.05 4.33 / 4.26; width 32 + 5-seed ensemble 4.12 / 4.00 (chosen).
+cnn:
+  width: 32
+  dropout: 0.3
+  lr: 0.002
+  weight_decay: 0.01
+  batch: 64
+  max_epochs: 300
+  patience: 30
+  freq_mask: 6
+  time_mask: 10
+  n_ensemble: 5

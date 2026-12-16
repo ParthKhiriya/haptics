@@ -40,15 +40,18 @@ def score(ctx, idx: np.ndarray, wave: np.ndarray, spec: np.ndarray | None) -> di
     return out
 
 
-def run_split(ctx, methods, split: dict, log=print) -> list[dict]:
+def run_split(ctx, methods, split: dict, log=print, roles=ROLES) -> list[dict]:
+    """Fit every method per fold and score the given roles. Use roles=("val",) while tuning, so test
+    folds are never scored before the configuration is fixed."""
     folds = [f["fold"] for f in split["folds"]] if "folds" in split else [0]
     rows = []
     for fold in folds:
         idx = fold_indices(ctx.table, split, fold if "folds" in split else None)
         train = distinct_indices(ctx.table, idx["train"])
+        val = distinct_indices(ctx.table, idx["val"]) if len(idx["val"]) else np.array([], dtype=int)
         for method in methods:
-            method.fit(ctx, train)
-            for role in ROLES:
+            method.fit(ctx, train, val_idx=val)     # val only for early stopping / inner choices
+            for role in roles:
                 if len(idx[role]) == 0:
                     continue
                 q = distinct_indices(ctx.table, idx[role])

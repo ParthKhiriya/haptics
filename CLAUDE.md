@@ -115,7 +115,13 @@ ambitious one that is not finished.
        This is the S1 bar: our audio model must beat 4.95 dB.** Level is most of the problem (oracle level → 3.0 dB on val).
      - S2 alone is weak (retrieval meets it); retrieval is worse than B1 on shape.
      - Pretrained weights are in the user's HF / torch caches; embeddings in `cache/embeddings/`.
-   - Next: Day 3 = our audio model, clip-level vs frame-level (D6 ablation).
+   - **Day 3 (2026-12-16): done.** Our audio model, `docs/08_audio_model.md`, `results/audio_models/`.
+     - Main model M2 (CNN, 3 aligned segments, 5-seed ensemble): **4.34 dB raw on test, beats B3 4.95 (p_holm 1e-8)**
+       and B0/B1/B2-A. S2 met. B4 (Zhan) still pending for S1.
+     - D6 ablation not significant (clip 4.42, paired clip 4.45). Ridge on log-mel stats 4.59 (also beats B3).
+     - Fair scale for averaging models: oracle material mean 3.72 dB; M2 closes 80 % of B1 → oracle (post-hoc reference).
+     - Validation is optimistic (4.00 val vs 4.34 test) because of early stopping.
+   - Next: Day 4 = B4 (Zhan 2024 re-implementation).
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 

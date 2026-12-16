@@ -115,7 +115,7 @@ class RuleBased:
         self.name = f"B0-{converter}"
         self.gain_db = None
 
-    def fit(self, ctx: Context, train_idx: np.ndarray) -> "RuleBased":
+    def fit(self, ctx: Context, train_idx: np.ndarray, val_idx: np.ndarray | None = None) -> "RuleBased":
         conv = ctx.converted[self.converter]
         diff = band_level_db(ctx.data.accel[train_idx]) - band_level_db(conv[train_idx])
         self.gain_db = float(np.median(diff))
@@ -138,7 +138,7 @@ class GlobalMean:
     """B1: training-set mean spectrum (each training material weighted once), as shaped noise."""
     name = "B1-global-mean"
 
-    def fit(self, ctx: Context, train_idx: np.ndarray) -> "GlobalMean":
+    def fit(self, ctx: Context, train_idx: np.ndarray, val_idx: np.ndarray | None = None) -> "GlobalMean":
         self.spec = material_mean_spectra(ctx, train_idx)[1].mean(axis=0)
         return self
 
@@ -164,7 +164,7 @@ class Retrieval:
             blocks.append(z / (np.linalg.norm(z, axis=1, keepdims=True) + 1e-12))
         return np.concatenate(blocks, axis=1) / np.sqrt(len(blocks))
 
-    def fit(self, ctx: Context, train_idx: np.ndarray) -> "Retrieval":
+    def fit(self, ctx: Context, train_idx: np.ndarray, val_idx: np.ndarray | None = None) -> "Retrieval":
         self.stats = []
         for k in self.features:
             x = ctx.features[k][train_idx]
@@ -208,7 +208,7 @@ class NeighbourLevel(Retrieval):
             raise ValueError(mode)
         self.k, self.mode = int(k), mode
 
-    def fit(self, ctx: Context, train_idx: np.ndarray) -> "NeighbourLevel":
+    def fit(self, ctx: Context, train_idx: np.ndarray, val_idx: np.ndarray | None = None) -> "NeighbourLevel":
         super().fit(ctx, train_idx)
         g = material_mean_spectra(ctx, np.asarray(train_idx))[1].mean(axis=0)
         self.shape = g - g.mean()
