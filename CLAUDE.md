@@ -110,7 +110,9 @@ ambitious one that is not finished.
      - docs/05 A1 decided: the secondary split is the leak-free held-out piece on 53 materials.
    - **Day 2 (2026-12-16): done.** B0, B1, B2-A / B2-I / B2-AI (log-mel, AST, DINOv2-S, ResNet-50) on both splits:
      `results/baselines/summary.md`; details and interpretation in the docs/06 Day 2 amendment.
-     - Unseen, raw LSD: B0 23.4, B1 6.82 (46 %), **B2-A log-mel 6.06 (61 %) = the S1 bar**, B2-I 7.91, B2-AI 6.32.
+     - Unseen, raw LSD: B0 23.4, B1 6.82 (46 %), B2-A log-mel 6.06 (61 %), B2-I 7.91, B2-AI 6.32.
+     - **B3 (added 2026-12-16, Day 2b amendment): k-NN mean spectrum, log-mel, k = 20 → 4.95 dB (82 %).
+       This is the S1 bar: our audio model must beat 4.95 dB.** Level is most of the problem (oracle level → 3.0 dB on val).
      - S2 alone is weak (retrieval meets it); retrieval is worse than B1 on shape.
      - Pretrained weights are in the user's HF / torch caches; embeddings in `cache/embeddings/`.
    - Next: Day 3 = our audio model, clip-level vs frame-level (D6 ablation).

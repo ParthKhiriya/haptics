@@ -242,3 +242,31 @@ What it shows:
   most similar recording of the right material, which beats the *average* same-material recording that
   defines the ceiling (3.66 vs 4.02 dB). Not a leak (pieces share no samples), but the closed-gap scale can
   exceed 100 % for methods that select.
+
+---
+
+## Amendment 2026-12-16 (Day 2b): B3 added, and it is the bar for S1
+
+**Why:** level carries most of the information, and a reviewer will ask whether a deep model beats a
+simple neighbour average. Parth decided to add it before any model exists.
+
+**B3, neighbour average** (`baselines.NeighbourLevel`), in the same audio embedding space as B2:
+- `level` mode: B1's spectral shape + the mean level of the k most similar training recordings;
+- `spectrum` mode: the mean spectrum of the k most similar recordings (plain k-NN regression);
+- fixed grid: mode × {log-mel, AST-mean} × k ∈ {5, 10, 20}; the variant is chosen on validation, as for B0/B2.
+- It replaces D13's "B3 (MLP on hand-crafted features)", which stays our model's simplest variant.
+
+**Result (unseen materials, test):**
+
+| Method | LSD raw | LSD shape | Closed gap raw / shape |
+|---|---|---|---|
+| B2-A retrieval (log-mel) | 6.06 | 3.53 | 61 % / 37 % |
+| **B3 k-NN spectrum, log-mel, k = 20 (selected)** | **4.95** | **2.94** | **82 % / 77 %** |
+
+- B3 beats B1 and B2-A clearly (Wilcoxon, Holm: p < 1e-11, rank-biserial r ≈ −0.6).
+- **S1 now includes B3. It is the strongest baseline, so our audio model must beat 4.95 dB.**
+- Averaging 20 neighbours works because it keeps the level information from the sound and smooths
+  away the random detail of single recordings.
+- k = 20 is the edge of the grid. The grid stays fixed (it was set before the run), so B3 may be
+  slightly under-tuned; this is noted, not changed.
+- AST is better than log-mel on the seen split (4.39 dB), but log-mel transfers better to new materials.

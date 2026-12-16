@@ -25,7 +25,7 @@ from itertools import product
 import numpy as np
 from joblib import Parallel, delayed
 
-from haptics.baselines import CONVERTERS, Context, GlobalMean, Retrieval, RuleBased
+from haptics.baselines import CONVERTERS, Context, GlobalMean, NeighbourLevel, Retrieval, RuleBased
 from haptics.config import load_config
 from haptics.data.lmt184 import load_cache
 from haptics.data.metadata import read_recordings_table, read_shared_pairs
@@ -37,6 +37,8 @@ from haptics.references import reference_lsd
 from haptics.stats import per_material_mean
 
 SPLITS = ("unseen_material_5fold", "seen_material_heldout_piece")
+B3_K = (5, 10, 20)                  # fixed grid; the variant is chosen on validation
+B3_MODES = ("level", "spectrum")
 
 
 def cached(path, compute):
@@ -57,6 +59,9 @@ def build_methods(ctx):
     methods += [Retrieval(f"B2-A-{a[6:]}", (a,)) for a in audio]
     methods += [Retrieval(f"B2-I-{i[6:]}", (i,), material_level=True) for i in image]
     methods += [Retrieval(f"B2-AI-{a[6:]}+{i[6:]}", (a, i)) for a, i in product(audio, image)]
+    b3_audio = [a for a in ("audio_logmel", "audio_ast_mean") if a in ctx.features]
+    methods += [NeighbourLevel(f"B3-{mode}-{a[6:]}-k{k}", (a,), k, mode)
+                for mode, a, k in product(B3_MODES, b3_audio, B3_K)]
     return methods
 
 
@@ -73,6 +78,8 @@ def variant_family(name: str) -> str:
     """B0-freqshift -> B0, B2-A-logmel -> B2-A, B2-AI-x+y -> B2-AI; B1 is its own family."""
     if name.startswith("B0-"):
         return "B0"
+    if name.startswith("B3-"):
+        return "B3"
     for prefix in ("B2-AI-", "B2-A-", "B2-I-"):
         if name.startswith(prefix):
             return prefix[:-1]
@@ -143,17 +150,18 @@ def main():
             for fam, names in fams.items():
                 selected[fam] = min(names, key=lambda n: summary[f"{n}|val"]["lsd_raw"]["mean"])
             pairs = [(selected[f], "B1-global-mean") for f in selected if f != "B1-global-mean"]
+            pairs.append((selected["B3"], selected["B2-A"]))
             tests = compare(rows, pairs)
         all_summary[split_name] = dict(references=refs, methods=summary,
-                                       comparisons_vs_B1=tests if split_name == SPLITS[0] else None)
+                                       comparisons=tests if split_name == SPLITS[0] else None)
         report.append(markdown(summary, refs, selected, split_name))
 
     all_summary["selected_variants"] = selected
     report += ["Selected variants (lower validation raw LSD, unseen folds): "
                + ", ".join(f"{k} = {v}" for k, v in selected.items()), "",
-               "Paired Wilcoxon vs B1 on test raw LSD (unseen, per material, Holm):", ""]
-    for t in all_summary[SPLITS[0]]["comparisons_vs_B1"]:
-        report.append(f"- {t['a']}: {t['mean_a']:.2f} vs {t['mean_b']:.2f} dB, p_holm = {t['p_holm']:.2g}, "
+               "Paired Wilcoxon on test raw LSD (unseen, per material, two-sided, Holm over the list):", ""]
+    for t in all_summary[SPLITS[0]]["comparisons"]:
+        report.append(f"- {t['a']} vs {t['b']}: {t['mean_a']:.2f} vs {t['mean_b']:.2f} dB, p_holm = {t['p_holm']:.2g}, "
                       f"rank-biserial r = {t['rank_biserial']:+.2f}")
     report.append("")
     (out_dir / "summary.json").write_text(json.dumps(all_summary, indent=1), encoding="utf-8")

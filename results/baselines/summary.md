@@ -20,6 +20,18 @@ References (pooled means): ceiling raw 3.99 / shape 2.60 dB, floor raw 9.28 / sh
 | B2-AI-ast_pool+resnet50 | 6.98 | 6.88 (6.41) | 3.63 | 45 % | 30 % | 5.96 | -0.38 | 74 | 6 % | 26 % | 0.49 |
 | B2-AI-logmel+dinov2s | 6.66 | 6.14 (5.54) | 3.65 | 59 % | 29 % | 5.03 | -0.95 | 73 | 11 % | 36 % | 0.55 |
 | B2-AI-logmel+resnet50 **(S1)** | 6.58 | 6.32 (5.62) | 3.66 | 56 % | 28 % | 5.38 | -1.21 | 76 | 10 % | 34 % | 0.80 |
+| B3-level-logmel-k5 | 5.09 | 5.08 (4.66) | 3.03 | 79 % | 71 % | 4.11 | -1.86 | 60 | 9 % | 33 % | 0.38 |
+| B3-level-logmel-k10 | 5.01 | 4.99 (4.65) | 3.03 | 81 % | 71 % | 4.09 | -1.86 | 60 | 8 % | 33 % | 0.35 |
+| B3-level-logmel-k20 | 4.94 | 5.04 (4.66) | 3.03 | 80 % | 71 % | 4.19 | -1.90 | 60 | 6 % | 29 % | 0.28 |
+| B3-level-ast_mean-k5 | 5.38 | 5.32 (4.76) | 3.03 | 75 % | 71 % | 4.40 | -1.49 | 60 | 6 % | 29 % | 0.42 |
+| B3-level-ast_mean-k10 | 5.21 | 5.22 (4.62) | 3.03 | 77 % | 71 % | 4.35 | -1.52 | 60 | 5 % | 26 % | 0.36 |
+| B3-level-ast_mean-k20 | 5.14 | 5.17 (4.53) | 3.03 | 78 % | 71 % | 4.33 | -1.43 | 60 | 5 % | 26 % | 0.34 |
+| B3-spectrum-logmel-k5 | 5.07 | 5.08 (4.70) | 3.08 | 79 % | 67 % | 4.13 | -1.53 | 61 | 11 % | 39 % | 0.38 |
+| B3-spectrum-logmel-k10 | 4.95 | 4.93 (4.56) | 2.98 | 82 % | 74 % | 4.04 | -1.63 | 58 | 10 % | 36 % | 0.36 |
+| B3-spectrum-logmel-k20 **(S1)** | 4.84 | 4.95 (4.53) | 2.94 | 82 % | 77 % | 4.13 | -1.75 | 58 | 8 % | 33 % | 0.28 |
+| B3-spectrum-ast_mean-k5 | 5.35 | 5.31 (4.65) | 3.06 | 75 % | 69 % | 4.42 | -1.17 | 59 | 9 % | 35 % | 0.38 |
+| B3-spectrum-ast_mean-k10 | 5.12 | 5.15 (4.58) | 2.95 | 78 % | 76 % | 4.34 | -1.33 | 57 | 8 % | 34 % | 0.32 |
+| B3-spectrum-ast_mean-k20 | 5.01 | 5.06 (4.45) | 2.88 | 80 % | 81 % | 4.28 | -1.30 | 56 | 8 % | 32 % | 0.28 |
 
 ### seen_material_heldout_piece
 
@@ -41,12 +53,26 @@ References (pooled means): ceiling raw 3.80 / shape 2.56 dB, floor raw 8.74 / sh
 | B2-AI-ast_pool+resnet50 | n/a | 3.48 (2.91) | 2.49 | 106 % | 105 % | 2.44 | -0.38 | 41 | 44 % | 64 % | nan |
 | B2-AI-logmel+dinov2s | n/a | 4.01 (2.91) | 2.44 | 96 % | 108 % | 3.04 | -0.89 | 41 | 41 % | 64 % | nan |
 | B2-AI-logmel+resnet50 **(S1)** | n/a | 4.01 (2.84) | 2.46 | 96 % | 107 % | 3.05 | -0.99 | 42 | 41 % | 64 % | nan |
+| B3-level-logmel-k5 | n/a | 4.93 (4.18) | 3.00 | 77 % | 70 % | 3.53 | -0.53 | 61 | 5 % | 20 % | nan |
+| B3-level-logmel-k10 | n/a | 4.94 (4.20) | 3.00 | 77 % | 70 % | 3.68 | -0.51 | 61 | 2 % | 16 % | nan |
+| B3-level-logmel-k20 | n/a | 4.99 (4.38) | 3.00 | 76 % | 70 % | 3.78 | -0.17 | 61 | 5 % | 17 % | nan |
+| B3-level-ast_mean-k5 | n/a | 4.61 (4.07) | 3.00 | 84 % | 70 % | 3.31 | -0.13 | 61 | 6 % | 24 % | nan |
+| B3-level-ast_mean-k10 | n/a | 4.76 (4.02) | 3.00 | 81 % | 70 % | 3.51 | +0.05 | 61 | 3 % | 21 % | nan |
+| B3-level-ast_mean-k20 | n/a | 5.01 (4.17) | 3.00 | 76 % | 70 % | 3.76 | +0.45 | 61 | 6 % | 19 % | nan |
+| B3-spectrum-logmel-k5 | n/a | 4.77 (3.68) | 2.86 | 81 % | 79 % | 3.68 | -0.42 | 60 | 11 % | 29 % | nan |
+| B3-spectrum-logmel-k10 | n/a | 4.82 (3.95) | 2.86 | 80 % | 80 % | 3.81 | -0.60 | 57 | 3 % | 17 % | nan |
+| B3-spectrum-logmel-k20 **(S1)** | n/a | 4.89 (4.10) | 2.88 | 78 % | 78 % | 3.85 | -0.30 | 54 | 5 % | 15 % | nan |
+| B3-spectrum-ast_mean-k5 | n/a | 4.39 (3.85) | 2.70 | 88 % | 90 % | 3.25 | -0.11 | 55 | 10 % | 36 % | nan |
+| B3-spectrum-ast_mean-k10 | n/a | 4.55 (3.84) | 2.70 | 85 % | 90 % | 3.41 | +0.02 | 53 | 4 % | 27 % | nan |
+| B3-spectrum-ast_mean-k20 | n/a | 4.84 (4.13) | 2.76 | 79 % | 87 % | 3.75 | +0.43 | 54 | 5 % | 22 % | nan |
 
-Selected variants (lower validation raw LSD, unseen folds): B0 = B0-freqshift, B1-global-mean = B1-global-mean, B2-A = B2-A-logmel, B2-I = B2-I-resnet50, B2-AI = B2-AI-logmel+resnet50
+Selected variants (lower validation raw LSD, unseen folds): B0 = B0-freqshift, B1-global-mean = B1-global-mean, B2-A = B2-A-logmel, B2-I = B2-I-resnet50, B2-AI = B2-AI-logmel+resnet50, B3 = B3-spectrum-logmel-k20
 
-Paired Wilcoxon vs B1 on test raw LSD (unseen, per material, Holm):
+Paired Wilcoxon on test raw LSD (unseen, per material, two-sided, Holm over the list):
 
-- B0-freqshift: 23.38 vs 6.82 dB, p_holm = 2.4e-31, rank-biserial r = +1.00
-- B2-A-logmel: 6.06 vs 6.82 dB, p_holm = 0.049, rank-biserial r = -0.19
-- B2-I-resnet50: 7.91 vs 6.82 dB, p_holm = 0.0042, rank-biserial r = +0.27
-- B2-AI-logmel+resnet50: 6.32 vs 6.82 dB, p_holm = 0.11, rank-biserial r = -0.14
+- B0-freqshift vs B1-global-mean: 23.38 vs 6.82 dB, p_holm = 3.6e-31, rank-biserial r = +1.00
+- B2-A-logmel vs B1-global-mean: 6.06 vs 6.82 dB, p_holm = 0.049, rank-biserial r = -0.19
+- B2-I-resnet50 vs B1-global-mean: 7.91 vs 6.82 dB, p_holm = 0.0042, rank-biserial r = +0.27
+- B2-AI-logmel+resnet50 vs B1-global-mean: 6.32 vs 6.82 dB, p_holm = 0.11, rank-biserial r = -0.14
+- B3-spectrum-logmel-k20 vs B1-global-mean: 4.95 vs 6.82 dB, p_holm = 9.6e-12, rank-biserial r = -0.60
+- B3-spectrum-logmel-k20 vs B2-A-logmel: 4.95 vs 6.06 dB, p_holm = 8.2e-13, rank-biserial r = -0.63

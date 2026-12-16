@@ -25,6 +25,12 @@ Every method has the same interface, which our models will also follow:
   same way. Several embeddings are concatenated after z-scoring and L2 normalisation (B2-AI).
   With ``material_level=True`` (image retrieval) the nearest training *material* is found and its
   medoid recording (closest to the material's mean log-PSD) is returned.
+* **B3, neighbour level** (added 2026-12-16, docs/06 Day 2b amendment): the k most similar training
+  recordings in the same embedding space as B2, averaged, played as shaped noise.
+  - ``level`` mode: the B1 spectral *shape* (global mean minus its mean dB) plus the mean dB level of
+    the k neighbours. Motivated by the finding that level carries most of the material information.
+  - ``spectrum`` mode: the mean log-PSD of the k neighbours (plain k-NN regression).
+  It is the simple, non-deep competitor for our model: a model that does not beat it adds little.
 """
 from __future__ import annotations
 
@@ -188,3 +194,35 @@ class Retrieval:
     def predict(self, ctx: Context, query_idx: np.ndarray):
         nb = self.neighbours(ctx, query_idx)
         return ctx.data.accel[nb].astype(np.float64), None
+
+
+# ---------------------------------------------------------------- B3: neighbour level
+
+class NeighbourLevel(Retrieval):
+    """B3: average of the k nearest training recordings ('level': global shape + their mean level;
+    'spectrum': their mean log-PSD), synthesised as shaped noise."""
+
+    def __init__(self, name: str, features: tuple[str, ...], k: int, mode: str = "level"):
+        super().__init__(name, features)
+        if mode not in ("level", "spectrum"):
+            raise ValueError(mode)
+        self.k, self.mode = int(k), mode
+
+    def fit(self, ctx: Context, train_idx: np.ndarray) -> "NeighbourLevel":
+        super().fit(ctx, train_idx)
+        g = material_mean_spectra(ctx, np.asarray(train_idx))[1].mean(axis=0)
+        self.shape = g - g.mean()
+        return self
+
+    def neighbour_set(self, ctx: Context, query_idx: np.ndarray) -> np.ndarray:
+        """(n, k) indices of the k most similar training recordings, most similar first."""
+        sim = self._embed(ctx, query_idx) @ self.db_emb.T
+        return self.db_index[np.argsort(-sim, axis=1, kind="stable")[:, : self.k]]
+
+    def predict(self, ctx: Context, query_idx: np.ndarray):
+        nb_db = ctx.accel_db[self.neighbour_set(ctx, query_idx)]          # (n, k, 84)
+        if self.mode == "level":
+            spec = self.shape[None, :] + nb_db.mean(axis=(1, 2))[:, None]
+        else:
+            spec = nb_db.mean(axis=1)
+        return shaped_noise(spec, ctx.seeds(query_idx)), spec

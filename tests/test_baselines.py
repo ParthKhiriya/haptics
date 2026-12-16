@@ -4,8 +4,8 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from haptics.baselines import (Context, GlobalMean, Retrieval, RuleBased, _q_band, band_level_db,
-                               carrier_envelope)
+from haptics.baselines import (Context, GlobalMean, NeighbourLevel, Retrieval, RuleBased, _q_band,
+                               band_level_db, carrier_envelope)
 from haptics.evaluation import score
 from haptics.metrics import log_psd, lsd, welch_psd
 from haptics.synthesis import metric_freqs, noise_seed, shaped_noise
@@ -100,3 +100,31 @@ def test_score_of_a_perfect_prediction():
 def test_band_level_is_gain_equivariant():
     x = np.random.default_rng(5).standard_normal((2, 3000))
     assert np.allclose(band_level_db(10 * x) - band_level_db(x), 20.0)
+
+
+def test_neighbour_level_combines_global_shape_with_neighbour_level():
+    rng = np.random.default_rng(6)
+    accel = rng.standard_normal((6, 3000)) * np.array([1, 2, 3, 4, 5, 6])[:, None]
+    emb = np.arange(6, dtype=float)[:, None] * np.ones((1, 4)) + rng.standard_normal((6, 4)) * 0.01
+    emb[:, 0] *= -1                                          # avoid a degenerate direction after z-scoring
+    ctx = _fake_ctx(accel, list("aabbcc"), features={"audio_x": emb})
+    train, query = np.arange(5), np.array([5])
+    lv = NeighbourLevel("B3-level", ("audio_x",), k=2, mode="level").fit(ctx, train)
+    nb = lv.neighbour_set(ctx, query)[0]
+    assert len(set(nb.tolist())) == 2 and set(nb.tolist()) <= set(train.tolist())
+    _, spec = lv.predict(ctx, query)
+    g = GlobalMean().fit(ctx, train).spec
+    assert np.allclose(spec[0] - spec[0].mean(), g - g.mean())                  # shape = global shape
+    assert spec[0].mean() == pytest.approx(ctx.accel_db[nb].mean())             # level = neighbours' level
+    sp = NeighbourLevel("B3-spec", ("audio_x",), k=2, mode="spectrum").fit(ctx, train)
+    assert np.allclose(sp.predict(ctx, query)[1][0], ctx.accel_db[nb].mean(axis=0))
+
+
+def test_neighbour_level_k1_spectrum_equals_retrieved_spectrum():
+    rng = np.random.default_rng(7)
+    accel = rng.standard_normal((5, 3000))
+    ctx = _fake_ctx(accel, list("abcde"), features={"audio_x": rng.standard_normal((5, 6))})
+    r = Retrieval("B2", ("audio_x",)).fit(ctx, np.arange(4))
+    b3 = NeighbourLevel("B3", ("audio_x",), k=1, mode="spectrum").fit(ctx, np.arange(4))
+    q = np.array([4])
+    assert np.allclose(b3.predict(ctx, q)[1], ctx.accel_db[r.neighbours(ctx, q)])

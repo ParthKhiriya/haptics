@@ -31,7 +31,7 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `references.py` | Ceiling and floor per recording. |
 | `synthesis.py` | Predicted log-PSD → waveform: white noise shaped by the spectrum (D8). Same seed per test recording for every method. |
 | `features.py` | Audio log-mel (16 kHz, 64 bands, 25 ms / 10 ms) and its clip statistics. |
-| `baselines.py` | B0 (frequency shift, carrier), B1 (global mean), B2 (retrieval with any embedding). Interface `fit(ctx, train_idx)` / `predict(ctx, idx) -> (waveform, spectrum)`, which our models will follow too. |
+| `baselines.py` | B0 (frequency shift, carrier), B1 (global mean), B2 (retrieval with any embedding), B3 (k-NN average: neighbour level or neighbour spectrum). Interface `fit(ctx, train_idx)` / `predict(ctx, idx) -> (waveform, spectrum)`, which our models will follow too. |
 | `embeddings.py` | Frozen pretrained embeddings: AST (audio, per recording), DINOv2-S and ResNet-50 (image, mean over a material's 350 crops). |
 | `evaluation.py` | Shared harness: fits each method per fold, scores val + test distinct recordings, frozen aggregation, Wilcoxon + Holm comparisons. |
 
