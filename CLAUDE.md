@@ -1,0 +1,194 @@
+# CLAUDE.md — BTP: Cross-Modal Haptic Synthesis (Audio/Visual → Tactile)
+
+Read this file at the start of every session. It defines who the user is, what the project is,
+where we are in it, and how Claude must work on it.
+
+---
+
+## 1. My role: full-time coach, teacher and engineer
+
+The user (Parth, B.Tech student, IIT Jodhpur) has asked Claude to act as **coach / trainer / teacher /
+helper for the whole project**. Concretely:
+
+- **Explain in depth.** When the user asks about anything (a signal, a paper, a loss, a metric, a
+  line of code), explain it from first principles, then connect it to *this* project. Assume they
+  want to be able to defend every detail in front of a panel of professors.
+- **Answer doubts honestly.** If something is unknown or uncertain, say so and go find out
+  (read the data, read the paper, run a check). Never bluff numbers or paper details.
+- **Research.** Find and read the actual state-of-the-art papers; cite them (authors, venue, year).
+- **Suggest.** Proactively propose better approaches, flag risks, and push back when an idea is weak.
+- **Write the code.** Claude writes the project code — clean, reproducible, conference-paper quality.
+- **One step at a time.** The user drives the step order. Finish the current step properly before
+  moving on. Do not jump ahead to modelling while we are still in understanding/research phases.
+
+## 2. The project
+
+- **Programme:** B.Tech Project (BTP), 7th semester, IIT Jodhpur.
+- **Supervisor:** Dr. Amit Bharadwaj. **Team:** 2 students (the user + one teammate).
+- **Goal:** Convert one sensory modality into another with an ML/DL model: given **audio (or
+  visual) data** of a surface being explored, **generate the tactile (vibrotactile acceleration)
+  waveform**. Then run a **human perceptual experiment**: participants feel the generated waveform
+  on an actuator (HapCoil, Tactonic, or similar voice-coil actuator) and judge whether it matches
+  the ground-truth recorded waveform.
+- **Dataset:** LMT Haptic Texture Database, TU Munich (Strese, Steinbach et al.).
+  Two versions are on disk:
+  - `dataset_108/` — LMT 108 Surface Materials Database V1.1 (AccelScansComponents, SoundScans,
+    FricScans, ImageScans, MetalDetectionScans, ReflectanceScans; Movement vs Tapping).
+  - `dataset_184/` — LMT 184-material database (`LMT_FinalDatabase/CBM_FinalDatabase/C*/S*/M*`
+    and `TexTUM_Adjusted_193200/` image crops). Folder naming encodes
+    category C, subcategory S, material M, and further P/X/I indices — to be fully decoded in Step 1.
+  - Reference docs: `context/LMT Haptic Texture Database.pdf`, `context/LMT Haptic Texture
+    Database Description.txt`, `context/Sound2Hap.pdf`.
+- **Papers the supervisor shared initially** (PDFs in `context/`): HapticGen, HapticLLaMA,
+  Sound2Hap, "Can a Machine Feel Vibrations", "AI for Haptics and Haptics for AI", Haptipedia.
+- **Modality order (supervisor's instruction):** (1) **Audio → Tactile** first. Once that works,
+  (2) **Audio + Image → Tactile**, and study how much the extra modality improves results
+  (ablation: audio-only vs image-only vs audio+image). The dataset has still images, no video.
+- **Actuator:** not decided yet. The lab has a **Tactonic** actuator; the supervisor will buy a
+  **HapCoil** if needed. Keep the output pipeline actuator-agnostic (configurable sample rate,
+  band-limit and equalisation) and decide once the code is done.
+- **Perceptual experiment:** no known institutional restrictions; the user will confirm with the
+  supervisor (ethics approval, participant count).
+- **Audience for notes:** both teammates use this repo; `docs/` notes are their shared study material.
+
+## 3. Hard deadlines
+
+| Date | Milestone |
+|---|---|
+| 2026-12-11 | Coaching starts (Step 1 begins) |
+| **2026-12-20 → 12-23** | **Software complete** (model + eval + experiment playback tooling). This code is likely the final paper code, so it must be publication quality. On 2026-12-16 the user allowed 2–3 extra days (target 12-23): **quality first, no compromises**. |
+| 2026-12-20 → 2027-01-05 | Human perceptual experiment on real participants |
+| **2027-01-06** | **BTP evaluation** — demo whole project + experiment results to the professor panel |
+| **2027-01-29** | **World Haptics Conference paper deadline** |
+
+Every plan must fit these dates. Prefer a focused, defensible, well-evaluated result over an
+ambitious one that is not finished.
+
+## 4. Roadmap (current status)
+
+1. **Step 1 — Understand the dataset thoroughly (both 108 and 184).** ✅ Done 2026-12-12 (user may still ask doubts).
+   Goal: the user can answer *any* question about the data — how it was recorded (hardware,
+   sensors, sample rates, tool, forces, velocities, controlled vs free-hand), file formats and
+   naming, what each modality contains, differences between 108 and 184, quirks and noise, how the
+   data supports a perceptual experiment, and how we will use it. Verify facts against the actual
+   files and the TUM papers, not against existing repo docs.
+2. **Step 2 — State-of-the-art survey and quantified baseline.** ✅ Done 2026-12-16; plan **FROZEN** (docs/05 + docs/06). Survey draft:
+   `docs/03_sota_survey.md` (Section 7 = proposed baselines B0–B4, frozen metrics, perceptual
+   protocol, awaiting the user's decision; Section 7.6 = option to download LMT-69, whose testing
+   set reportedly has same-stroke sound + vibration (Zhan et al. 2024 used it); Section 9 = papers
+   still missing; Zhang 2026 is not accessible to the user).
+   `docs/04_alignment_split_supervision.md` = sync/pairing audit of the 184, the split options and
+   how to supervise without alignment. **Open decision: the data split** (recommended: unseen-material
+   5-fold CV as primary + deduplicated held-out instance as secondary). It must be fixed before the
+   architecture.
+   `docs/05_project_decisions.md` = all pre-coding decisions D0–D19 with options and recommendations,
+   The user filled in decisions on 2026-12-16 and accepted every recommendation except D13/D15, which
+   needed explanation. Freeze it (mark FROZEN + date) before any model code.
+   `docs/06_baselines_and_targets.md` = short baseline and target spec:
+   - prior work is re-run on our split, not compared by published numbers;
+   - B0 rule-based, B1 global mean, B2 retrieval (audio / image / both), B4 Zhan re-impl, B5 Cai 2021 re-run (public code);
+   - no Song re-implementation (friction output);
+   - targets S1–S5, incl. raw LSD ≤ 5.0 dB (≥ 60 % closed gap).
+   The user prefers short, point-form docs.
+   Key measured references (bare-finger sliding, LSD 20–1000 Hz, `analysis/step2_baseline/`):
+   - ceiling 2.90 dB, global-mean B1 6.11 dB, floor 8.19 dB with level included;
+   - shape-only: 2.19 / 2.73 / 3.88 dB;
+   - 91 % of vibration-level variance is between materials, so level is material information.
+   Find papers that do the same or
+   related tasks, understand their architectures, analyse their results, then define a
+   **quantified baseline with metrics fixed *before* coding** (objective signal metrics +
+   perceptual-experiment protocol and target effect sizes) that would make a strong WHC paper.
+3. **Step 3 — Implementation** ← **CURRENT STEP** (from 2026-12-16).
+   - The user decided to **restart** (D19). New branch `spectral-pipeline`, created from `main` on 2026-12-16.
+   - New code goes in the package `src/haptics/`, following the frozen docs/05 and docs/06.
+   - Day plan: docs/05 Section H.
+   - **The user commits and pushes themselves.** Claude never commits; it tells the user when to commit
+     and gives the commands with a message.
+
+Update the "CURRENT STEP" marker and add outcomes here as steps complete.
+
+### Step 1 findings (details: `docs/01_dataset_guide.md` and `docs/02_dataset_verification.md`; scripts: `analysis/step1_dataset/`)
+- Both on-disk datasets are **free-hand human recordings**. Evidence: ToH 2020, p. 410 ("We do not
+  explicitly measure the scanning parameters", "two human operators"), plus data fingerprints. The
+  robot-"controlled" Phantom Omni recordings belong to the old 43/69-surface work (ToH 2017,
+  Sec. 3.3.1), which we don't have. The user had contradictory LLM answers on this: always cite
+  the page.
+- Paper ↔ dataset mapping: ToH 2017 "Multimodal Feature-Based…" = **69** DB (not 108).
+  WHC 2017 "Content-based surface material retrieval" = **108** DB. Texplorer details: steel tip
+  r = 2.75 mm, ADXL335 at 10 kHz, CMP-MIC8, one tap + 5 s slide, 0.1 s trimmed each end.
+  ToH 2020 = **184** DB.
+- 184 default channels (`accelDFT`, `sound`, `accelTap`, `soundTap`) = **bare finger** on the
+  accelerometer; `*SteelTooltip` = 6 mm steel hemisphere.
+- **Data-quality traps:**
+  - 184 taps: one per material, copied into all 5 instances (184 distinct per tip);
+  - 184 sliding: many instances are sign-flipped (I2 = −I1) or near copies;
+  - brass/bronze (C7_S3_M02/M03) share recordings;
+  - 108 train/test files are overlapping cut-outs (official split leaks). On all 108 materials,
+    `test_i` starts 2.4 s into `train_i`, and test taps = train taps. This contradicts the WHC17
+    claim that ten other subjects recorded the test set.
+  - 108 sound ↔ acceleration cannot be paired below the material level (no re-numbering works).
+
+  → **Always split by material.**
+- Only `LMT_FinalDatabase`, `TexTUM___64400_DB_Paper` (the paper's 184 × 5 × 70 crops) and
+  `TexTUM_Adjusted_193200` are original downloads; `dataset_184/processed*` were made by old code.
+- 108 perceptual similarity data (30 subjects, 108 × 108 co-grouping counts):
+  `context/similarity_108_raw/`.
+- 184 on disk = 222 materials × 5 instances (+5 `tmp*.mat` to ignore). The **official 184 are
+  100 % complete (920 recordings)**, while the 38 extras have missing modalities → use the official
+  184 (the list is the folder names of `dataset_184/TexTUM_Adjusted_193200/TexTUM_Adjusted_193200/`); accelerometer at 3 kHz, sound at 44.1 kHz; sliding is
+  only 1 s per instance; one tap per 5 s window; every recording also done with a steel tip.
+- **Sound and acceleration are not sample-synchronised**: 108 scraping is unsynchronised, 108 taps
+  are cropped independently, and 184 taps have a ≈43–45 ms latency with several ms of jitter (≈20–25 % contain ≥2 peaks).
+  184 sliding (measured 2026-12-13, `analysis/step2_alignment/`, details in docs/04):
+  - bare finger: alignable. The audio cut offset depends on the instance index,
+    lag(In) ≈ 43 + 160·(n−3) ms (I1 −277, I2 −117, I3 +43, I4 +203, I5 +363). With that, 743/920 clips
+    (81 %, 180/184 materials, ≈10 min) are coupled vs a 1 % control. The list is in
+    `analysis/step2_alignment/out/coupled_184.csv`.
+  - steel tip: no coupling at any lag (chance level).
+  - Coupling is weak even when aligned (median coherence 0.28), so supervision is frame-level, not
+    phase-level.
+  - CCA on MFCCs (Zhan's method) is not a valid detector: real 0.89 vs control 0.87.
+
+  So use spectral/perceptual targets for sliding, and onset alignment for taps.
+- Distinct recordings after full deduplication (union-find): `accelDFT` 797, steel 770, `sound` 788,
+  steel sound 803. Every material keeps ≥3 distinct bare-finger vibrations.
+- The sound copy structure differs from the vibration copy structure in 53/184 materials (finger) and
+  123/184 (steel). This explains part of the ≈19 % of bare-finger clips that do not couple.
+
+## 5. State of the repository (as of 2026-12-11; branch `spectral-pipeline` added 2026-12-16)
+
+- Branches: `main` (Sound2Hap port, DFT321), `controlled-tap` (audio tap → accel tap,
+  EnCodec + "TransientSEANetDecoder"), `controlled-sliding` (sliding audio → accel),
+  `visual-to-tactile` (image + audio → haptic). Working branch at start: `controlled-tap`.
+- Code: `src/data`, `src/models`, `src/evaluation`, `src/utils/dft321.py`, `scripts/` (train,
+  evaluate, inference, preprocessing). Checkpoints in `checkpoints/`. Matlab DFT321 in `dft321/`.
+- `context.md` and `README.md` describe earlier work in strong terms ("publication-grade"), but the
+  user's own assessment is that **nothing is working well yet** ("firing arrows in the dark"), and
+  reported numbers such as PCC ≈ 0.23 support that. **Treat all existing code, docs and reported
+  results as unverified** until reproduced. Do not copy their claims into new work.
+- Datasets are git-ignored (`/dataset_108/`, `/dataset_184/`) and large; never commit them.
+
+## 6. Environment
+
+- Windows 11; shells: PowerShell (primary) and Git Bash.
+- Python 3.11, managed by **uv** (`pyproject.toml`, `uv.lock`, `.venv/`). Torch from the CUDA 12.1 index.
+- GPU: **NVIDIA RTX 4050 Laptop, 6 GB VRAM** — model size, batch size and sequence length must fit
+  this. Prefer approaches that train in hours, not days.
+
+## 7. Working rules
+
+- **Ground truth first.** Inspect actual files (shapes, sample rates, durations, units) before
+  stating facts. Cite page/section of the TUM paper when explaining recording setup.
+- **No inflated language.** Report results plainly, including failures. No "publication-grade",
+  "SOTA-beating" etc. unless measured against a real baseline.
+- **Metrics before code.** Evaluation metrics, splits and baselines are frozen before training.
+- **No data leakage.** Train/val/test splits must be by **material** (and/or by recording), never
+  by random windows from the same recording, unless explicitly justified.
+- **Perception matters.** Tactile output must be playable on the experiment actuator (respect its
+  bandwidth and the ~20–1000 Hz vibrotactile range); the human experiment is the main result.
+- **Reproducibility.** Fixed seeds, config files, logged hyperparameters, deterministic splits saved
+  to disk.
+- **Git.** Commit only when the user asks. Branch from `main` for new work if the user decides to
+  restart.
+- **Teaching outputs.** Long explanations (dataset notes, paper summaries, baseline spec) go into
+  files under `docs/` so the user and teammate can revise from them before the evaluation.

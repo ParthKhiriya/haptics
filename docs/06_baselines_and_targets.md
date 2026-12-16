@@ -1,0 +1,160 @@
+# 06 — Baselines and targets (short version)
+
+*2026-12-16. Answers your notes on D13 and D15 in `docs/05`. Point form only.*
+
+> **FROZEN 2026-12-16** together with `docs/05`. Changes only as dated amendments at the end.
+
+---
+
+## 1. Your idea: "beat Zhan, Cai/Neshov and Song on their results"
+
+**Partly right.**
+
+- ✅ **Right:** each task needs a prior-work method to compare against, and we must beat it.
+- ❌ **Wrong:** we cannot beat their *published numbers*. Those numbers are not comparable with ours,
+  for four reasons:
+
+| Paper | Their data | Their split | Their metric | Their output |
+|---|---|---|---|---|
+| Zhan 2024 (audio → vib) | LMT-69, **9 materials** | random 8:1:1, leaks | SSIM on spectrograms | vibration |
+| Cai 2021 (image → vib) | LMT-108, **9 materials** | 8:1:1 inside each material, seen | classifier accuracy, FID | vibration spectrogram |
+| Neshov 2026 (image → vib) | LMT-108, **9 materials** | 80/10/10 by pairs, seen | LPIPS, FID | vibration spectrogram |
+| Song 2023 (audio + image) | LMT-184, wood only | random 8:1:1, leaks | RMSE | **friction**, not vibration |
+
+- Different dataset, different split, different metric. A number like "SSIM 0.80" cannot be placed
+  next to our LSD on unseen materials.
+- Song predicts **friction**, a different output. Song cannot be a vibration baseline.
+
+**What reviewers expect instead:**
+
+1. Take the prior method.
+2. **Re-run it on our data, our split and our metric.**
+3. Beat it there.
+
+Their published numbers go into the related-work section as context only, labelled "not comparable".
+
+---
+
+## 2. Two kinds of baselines
+
+**(a) Prior-work baselines:** "does our model beat what others published?"
+
+- We re-implement or re-run their method on our setup.
+
+**(b) Simple baselines:** "do we need a deep model at all?"
+
+- Very simple methods. If our model cannot beat these, the model is not useful.
+- Reviewers always ask for them.
+
+**Plus two reference points.** These are not baselines but the ends of the scale:
+
+- **Ceiling:** another real recording of the same material. This is the best anyone can do, because
+  two real strokes are never identical.
+- **Floor:** a real recording of a wrong material. This is "no information".
+
+---
+
+## 3. The baseline list, per task
+
+### Audio → vibration (phase 1)
+
+| ID | Baseline | Kind | What it does |
+|---|---|---|---|
+| B0 | Rule-based conversion | simple | Turns the sound into vibration with fixed signal processing (frequency shift / envelope on a carrier, as in Sound2Hap §4.2). No learning. The industry default. |
+| B1 | Global mean | simple | Always outputs the average vibration spectrum of all training materials. Ignores the input. |
+| B2-A | Audio retrieval | simple, strong | Finds the training recording whose **sound** is most similar (pretrained audio embedding), then outputs **its real vibration**. |
+| **B4** | **Zhan 2024 re-implementation** | **prior work** | Residual U-Net, log-Mel in → log-Mel out, Griffin-Lim. Retrained on our folds. |
+
+### Image → vibration (phase 2)
+
+| ID | Baseline | Kind | What it does |
+|---|---|---|---|
+| B1 | Global mean | simple | same as above |
+| B2-I | Image retrieval | simple, strong | Finds the training material with the most similar **photo** and outputs its real vibration |
+| **B5** | **Cai 2021, re-run** | **prior work** | Their GAN (U-Net generator + residue fusion), adapted to our 3 kHz, 1 s spectrograms. **Their code is public** (github.com/shaoyuca/Visual-Tactile-Data-Generation). |
+
+**Why Cai and not Neshov:**
+
+- Cai's code is public; Neshov's is not, as far as we know.
+- Neshov beats Cai only slightly (LPIPS 0.311 vs 0.320, on 9 seen materials). Cai therefore represents
+  this line well.
+- In the paper, we cite Neshov as the latest work.
+
+### Audio + image → vibration (phase 2)
+
+- **There is no prior work** for vibration. Song is friction-only. That gap is our contribution.
+- So the comparison is:
+
+| Compared against | Question it answers |
+|---|---|
+| Our audio-only model | does the image add anything? |
+| Our image-only model | does the sound add anything? |
+| B2-AI: retrieval with audio + image embeddings | does fusion beat simple retrieval? |
+| B4 (Zhan) and B5 (Cai) | does fusion beat the best single-modality prior work? |
+
+- We **cite Song's ablation** as the only earlier evidence. On friction, audio-only error was 53 %
+  higher than audio + image. We test whether the same holds for vibration on unseen materials.
+- We **do not re-implement Song.** Their Swin-Transformer needed about 4 days of training, and it
+  predicts a different output.
+
+---
+
+## 4. The table we will fill (the paper's main result)
+
+Metric: **LSD** (log-spectral distance) = the average dB difference between the generated and real
+vibration spectra (20–1000 Hz). **Lower is better, and 0 means identical.**
+
+All rows use the same unseen-material 5-fold split.
+
+| Method | LSD raw (dB) ↓ | LSD shape (dB) ↓ | Closed gap ↑ |
+|---|---|---|---|
+| Floor (wrong material) | 8.19 | 3.88 | 0 % |
+| B1 global mean | 6.11 | 2.73 | 39 % |
+| B0 rule-based | ? | ? | ? |
+| B2-A / B2-I / B2-AI retrieval | ? | ? | ? |
+| B4 Zhan (re-impl.) | ? | ? | ? |
+| B5 Cai (re-run) | ? | ? | ? |
+| **Ours: audio** | ? | ? | ? |
+| **Ours: image** | ? | ? | ? |
+| **Ours: audio + image** | ? | ? | ? |
+| Ceiling (same material, other recording) | 2.90 | 2.19 | 100 % |
+
+- Floor, B1 and ceiling are already measured (`analysis/step2_baseline/`). They will shift a little
+  when recomputed per fold.
+- **Raw** LSD includes loudness; **shape** LSD removes it. We report both because loudness carries
+  most of the material information (91 % of the level variance is between materials).
+
+---
+
+## 5. The targets (D15, explained)
+
+### "Closed gap": how far we are from the floor towards the ceiling
+
+```
+closed gap = (floor − ours) / (floor − ceiling)
+```
+
+- Example: the global mean has LSD 6.11 → (8.19 − 6.11) / (8.19 − 2.90) = **39 %**.
+- 0 % = as bad as a wrong material. 100 % = as good as a real recording.
+
+### Our targets, fixed before training
+
+| # | Target | In plain words | Number |
+|---|---|---|---|
+| S1 | Beat every baseline | Our audio model has a lower LSD than B0, B1, B2-A and B4, on unseen materials | statistically significant: paired Wilcoxon test over materials, Holm correction, p < 0.05 |
+| S2 | Be clearly better than "average texture" | Close ≥ 60 % of the gap | **raw LSD ≤ 5.0 dB** (B1 is 6.1) |
+| S3 | Measure what the image adds | Audio + image vs audio-only, with a 95 % confidence interval | "image helps" only if the interval excludes 0; otherwise we report "no gain", honestly |
+| S4 | People prefer ours | In the similarity test, ours rated higher than B0, B2 and B4 | effect size dz ≥ 0.7, N = 20 participants |
+| S5 (optional) | People can't tell ours from real | Discrimination accuracy within 50 ± 10 % | equivalence test (TOST) |
+
+**Why 60 %:** it is a judgement, written down *before* seeing results so we cannot move it later. It
+sits well above the trivial global mean (39 %) and below a real recording (100 %).
+
+**If we fail S1 against retrieval (B2):** that is still a result ("retrieval is as good as generation
+for this data"). But the paper's claim changes, and we must say so.
+
+---
+
+## 6. Order of work
+
+Software target **12-23** (2–3 days beyond 12-20 are allowed; quality first). Cheap, certain baselines come first, then our models, then the prior-work re-runs. The day-by-day plan is in `docs/05` Section H.

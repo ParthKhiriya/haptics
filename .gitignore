@@ -22,3 +22,20 @@ scripts/test_*.py
 scratch/
 *.tmp
 temp/
+
+# Datasets (large, third-party; never commit)
+/dataset_108/
+/dataset_184/
+/.matplotlib_cache/
+
+# Old model checkpoints (large; kept locally)
+checkpoints/best_image_to_haptic.pt
+
+# Regenerable analysis caches (large; rebuilt by the analysis scripts)
+analysis/**/out/*.npz
+
+# Third-party papers and data (copyright; keep locally, cite in docs instead)
+context/*.pdf
+!context/LMT Haptic Texture Database.pdf
+!context/Sound2Hap.pdf
+context/similarity_108_raw/
