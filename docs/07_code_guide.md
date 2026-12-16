@@ -1,0 +1,61 @@
+# 07 — Code guide (branch `spectral-pipeline`)
+
+*Started 2026-12-16 (Day 1). Short reference: what each file does and how to run it.*
+
+## Run order
+
+```
+python scripts/prepare_lmt184.py     # 1. raw .mat -> cache (~30 min, once) + meta/lmt184_recordings.csv
+python scripts/make_splits.py        # 2. splits/*.json (frozen; same seed -> same files)
+python scripts/reference_bounds.py   # 3. ceiling / floor / S2 target -> results/
+python -m pytest                     # unit tests + data tests
+```
+
+Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.exe …`.
+
+## Package `src/haptics/`
+
+| File | What it does |
+|---|---|
+| `config.py` | Reads `configs/data.yaml` (paths, seed). `HAPTICS_DATA_184` overrides the dataset path. |
+| `data/lmt184.py` | Finds the official 184 materials, reads raw files, builds and loads the cache. **The instance index comes from the file name**, not the struct field (wrong in 11 materials). |
+| `data/dedup.py` | Copy detection (max \|NCC\| ≥ 0.97) and **shared-sample detection**: overlapping windows, whose common segment correlates at \|r\| ≥ 0.95. Merged into pieces with union-find. |
+| `data/alignment.py` | Per-instance sound lag rule (docs/04), coupled / not coupled against a 1 % control. |
+| `data/metadata.py` | Builds `meta/lmt184_recordings.csv`: one row per recording, with copy groups, material group, alignment. `distinct_indices()` gives one recording per copy group. |
+| `data/splits.py` | Unseen-material 5-fold + validation, seen-material split, leak checker. |
+| `dsp.py` | Filters, resampling 44.1 → 3 kHz, coherence at a lag. |
+| `metrics.py` | **Frozen** metrics: LSD raw/shape, band errors, centroid, level, closed gap, retrieval rank. |
+| `stats.py` | **Frozen** aggregation and tests: per-material means, Wilcoxon + Holm, bootstrap CI. |
+| `references.py` | Ceiling and floor per recording. |
+
+## Committed outputs
+
+| Path | Contents |
+|---|---|
+| `meta/lmt184_recordings.csv` | 920 rows of derived metadata (no signals) |
+| `meta/lmt184_shared_samples.csv` | every pair of windows that share samples (vibration or sound), with lag |
+| `splits/unseen_material_5fold.json` | the primary split |
+| `splits/seen_material_heldout_piece.json` | the secondary split (leak-free, 53 materials; awaiting decision, docs/05 A1) |
+| `results/reference_bounds*.{json,csv}` | ceiling, floor, S2 target |
+
+`cache/` (the signals) is git-ignored: anyone with the dataset can rebuild it.
+
+## Tests (`tests/`)
+
+- **Unit tests** use synthetic signals and run anywhere: metric definitions, gain invariance, Holm,
+  Wilcoxon, copy detection, the coherence lag, and split leak checks (including a test that a leak is
+  caught).
+- **Data tests** (`test_data.py`) check the real cache and metadata against the Step 1–2 facts:
+  920 recordings, 838 distinct vibrations, brass/bronze merged, overlapping windows (53 materials with ≥ 2
+  independent pieces), alignment counts, splits reproducible.
+  They are skipped when the dataset is not present.
+
+## Day 1 data findings (2026-12-16)
+
+| Finding | Effect on the pipeline |
+|---|---|
+| Struct `instance` repeats a value in 11 materials | instance = file-name index |
+| `C6_S1_M8_P4_X1_I5` labelled foam glass / class 5, but its signals are diabase | class and subclass from the folder; name = the material's majority label |
+| Windows overlap: vibration every 0.5 s, sound every 0.34 s, from one recording | pieces in the metadata; seen split and ceiling are overlap-aware |
+| 0.50 − 0.34 = 0.16 s explains the per-instance sound lag | the alignment rule is a correction of a cutting error |
+| 838 distinct vibrations (not 797) | docs corrected |

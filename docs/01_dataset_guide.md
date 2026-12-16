@@ -4,6 +4,20 @@
 every correction found so far is already built in. All three source papers have been read, and
 every claim below was checked against the files on disk.*
 
+> **Corrections 2026-12-16 (Day 1 of implementation; details in `docs/07`, numbers from `meta/`):**
+> 1. **Instances are mostly overlapping windows, not separate strokes.** Many of the five 1 s sliding
+>    "instances" of a material are windows cut from **one longer recording**: vibration every **0.5 s**,
+>    sound every **0.34 s**, often sign-flipped. Neighbouring windows share half their samples (their
+>    overlapping parts correlate at |r| = 1; unrelated pairs never exceed 0.53).
+>    - Vibration: 49 materials are one continuous recording; 65 have five independent pieces.
+>    - Vibration and sound together: only **53 materials** have ≥ 2 pieces that share no samples.
+> 2. **Distinct `accelDFT` recordings: 838** (copy groups, max |NCC| ≥ 0.97), not 797. The 797 could not
+>    be reproduced: the same 112 copy pairs give 838.
+> 3. **Use the file-name index (`_I3`) as the instance.** The struct field `instance` repeats a value in
+>    11 materials.
+> 4. **`C6_S1_M8_P4_X1_I5` has wrong labels** ("foam glass", class 5). Its signals overlap the diabase I4
+>    window, so it is diabase. Class and subclass are taken from the folder.
+
 How far to trust each statement:
 
 | Tag | Meaning |
@@ -459,7 +473,7 @@ surfaces vibrate most.
 | Signal | Finding | Script |
 |---|---|---|
 | **Taps** (all 4 tap fields) | One tap per material per tip, **copied** into all 5 instances: only 189 distinct byte patterns among 920 files. The readme says so too ("only one tap per material was recorded"). | `duplicates_184.py` |
-| **Sliding** (all 4 sliding fields) | Every file is byte-distinct, but many instances are the **same signal × −1** (correlation −1.000 at zero shift) or near copies (≥ 0.97). Distinct recordings among 920: `accelDFT` **797**, steel **770**, `sound` ≈ **788**, steel sound ≈ **803**. | `near_duplicates_184.py` |
+| **Sliding** (all 4 sliding fields) | Every file is byte-distinct, but many instances are the **same signal × −1** (correlation −1.000 at zero shift) or near copies (≥ 0.97). Distinct recordings among 920: `accelDFT` **838** (corrected 2026-12-16; earlier 797), steel 770, `sound` ≈ 788, steel sound ≈ 803 (the last three not re-checked). Many "distinct" windows still **overlap by 0.5 s** (see the correction box at the top). | `near_duplicates_184.py`, `meta/lmt184_recordings.csv` |
 | **Across materials** | Of all 920 × 920 pairs, only **brass (C7_S3_M02) and bronze (C7_S3_M03)** share sliding recordings: in all four sliding fields. | `cross_duplicates_184.py` |
 | Side channels | Friction, reflectance, temperature and images: 10–18 materials each have some duplicated instances. The readme says pressing/folding values were copied for rigid materials (woods, stones), and that damping/relaxation were set to "extreme stiff" constants. | `duplicates_184.py` |
 

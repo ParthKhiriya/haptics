@@ -1,0 +1,11 @@
+# Data configuration (paths are relative to the repository root unless absolute).
+# Frozen protocol values live in code (haptics.metrics, haptics.data.splits) with a reference to
+# docs/05 and docs/06; this file only holds locations and the seed.
+
+dataset_184_root: dataset_184   # contains LMT_FinalDatabase/, TexTUM___64400_DB_Paper/, TexTUM_Adjusted_193200/
+cache_dir: cache                # git-ignored; rebuilt by scripts/prepare_lmt184.py
+meta_dir: meta                  # small derived tables, committed
+splits_dir: splits              # split files, committed
+results_dir: results            # small result tables, committed
+
+seed: 20261216                  # date the protocol was frozen

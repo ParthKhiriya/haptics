@@ -104,6 +104,10 @@ ambitious one that is not finished.
    - Day plan: docs/05 Section H.
    - **The user commits and pushes themselves.** Claude never commits; it tells the user when to commit
      and gives the commands with a message.
+   - **Day 1 (2026-12-16): done.** Data pipeline, splits, frozen metrics/stats, reference bounds and
+     29 tests. Code guide: `docs/07_code_guide.md`.
+     - Amendments: docs/06 (aggregation rule; ceiling excludes overlapping windows; S2 = raw LSD ≤ 6.11 dB).
+     - Open decision: docs/05 A1, the secondary split (recommended: leak-free, 53 materials).
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 
@@ -141,17 +145,26 @@ Update the "CURRENT STEP" marker and add outcomes here as steps complete.
   are cropped independently, and 184 taps have a ≈43–45 ms latency with several ms of jitter (≈20–25 % contain ≥2 peaks).
   184 sliding (measured 2026-12-13, `analysis/step2_alignment/`, details in docs/04):
   - bare finger: alignable. The audio cut offset depends on the instance index,
-    lag(In) ≈ 43 + 160·(n−3) ms (I1 −277, I2 −117, I3 +43, I4 +203, I5 +363). With that, 743/920 clips
-    (81 %, 180/184 materials, ≈10 min) are coupled vs a 1 % control. The list is in
-    `analysis/step2_alignment/out/coupled_184.csv`.
+    lag(In) ≈ 43 + 160·(n−3) ms (I1 −277, I2 −117, I3 +43, I4 +203, I5 +363). With the file-name index,
+    769/920 clips (180/184 materials) are coupled vs a 1 % control (743 with the struct field). The list is
+    in `meta/lmt184_recordings.csv` (columns `align_*`); the windows overlap, so unique aligned time is
+    < 10.5 min.
   - steel tip: no coupling at any lag (chance level).
   - Coupling is weak even when aligned (median coherence 0.28), so supervision is frame-level, not
     phase-level.
   - CCA on MFCCs (Zhan's method) is not a valid detector: real 0.89 vs control 0.87.
 
   So use spectral/perceptual targets for sliding, and onset alignment for taps.
-- Distinct recordings after full deduplication (union-find): `accelDFT` 797, steel 770, `sound` 788,
-  steel sound 803. Every material keeps ≥3 distinct bare-finger vibrations.
+- Distinct `accelDFT` copy groups (max |NCC| ≥ 0.97, union-find, keyed by file name): **838**. The
+  earlier 797 could not be reproduced. Every material keeps ≥3.
+- **Instances overlap (found 2026-12-16).** Many of the five 1 s instances are windows cut from one
+  recording: vibration every 0.5 s, sound every 0.34 s, often sign-flipped.
+  - 49 materials: one continuous vibration recording; 65: five independent pieces.
+  - Only 53 materials have ≥2 pieces sharing no vibration *and* no sound samples.
+  - The 0.16 s hop difference explains the per-instance sound lag (a cutting error).
+  - Pairs that share samples: `meta/lmt184_shared_samples.csv`; pieces in `meta/lmt184_recordings.csv`.
+- Use the **file-name instance index**: the struct `instance` field repeats a value in 11 materials.
+  `C6_S1_M8_P4_X1_I5` is labelled "foam glass"/class 5 but is diabase, so take labels from the folder.
 - The sound copy structure differs from the vibration copy structure in 53/184 materials (finger) and
   123/184 (steel). This explains part of the ≈19 % of bare-finger clips that do not couple.
 

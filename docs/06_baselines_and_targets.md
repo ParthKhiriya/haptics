@@ -158,3 +158,34 @@ for this data"). But the paper's claim changes, and we must say so.
 ## 6. Order of work
 
 Software target **12-23** (2–3 days beyond 12-20 are allowed; quality first). Cheap, certain baselines come first, then our models, then the prior-work re-runs. The day-by-day plan is in `docs/05` Section H.
+
+---
+
+## Amendment 2026-12-16 (Day 1): reference numbers and aggregation
+
+**Why:** two problems found on Day 1.
+1. Instances overlap (`docs/01`, correction box), so the old ceiling sometimes compared a window with
+   half of itself. That made it too optimistic.
+2. How to average over recordings had not been written down.
+
+**Aggregation rule (now frozen):**
+- metric per distinct test recording (one per copy group);
+- then mean **per material**;
+- then **mean over materials** (primary), pooled over the 5 folds;
+- median, IQR and the SD of fold means are also reported.
+
+**Ceiling, redefined:** compare only with same-material recordings that share **no vibration samples**.
+10 of 839 recordings have no such partner and are left out of the ceiling.
+
+**New reference values** (`results/reference_bounds.json`):
+
+| | LSD raw: mean (median) | LSD shape: mean (median) |
+|---|---|---|
+| Ceiling | 3.99 (3.24) dB | 2.60 (2.33) dB |
+| Floor | 9.28 (8.58) dB | 4.06 (3.94) dB |
+| **S2 target = 60 % closed gap** | **≤ 6.11 dB** | ≤ 3.19 dB |
+
+- **S2 is unchanged as a criterion (≥ 60 % closed gap).** Only its value in dB moves, from 5.0 to
+  6.11 dB, because the old references were optimistic and used a different average.
+- The §4 table values (2.90 / 6.11 / 8.19 and B1's 39 %) are superseded. B1 is recomputed per fold on
+  Day 2 with this rule.

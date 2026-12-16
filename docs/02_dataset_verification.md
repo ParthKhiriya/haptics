@@ -98,7 +98,7 @@ like a hand. You can open any `.mat` file in MATLAB/Python, plot `normalForce`, 
 | Signal | What we found | Script |
 |---|---|---|
 | **Taps** (`accelTap`, `soundTap`, both tips) | Only **189 distinct byte patterns among 920 files**. Each material's single tap is copied into all 5 instances, which matches the readme ("only one tap per material was recorded"). Real count: **184 taps per tip**. | `duplicates_184.py` |
-| **Sliding** (`accelDFT`, `sound`, both tips) | All are byte-distinct, but many are the **same signal multiplied by −1** (correlation −1.000 at zero shift) or near copies (≥ 0.97). Distinct recordings among 920: `accelDFT` **797**, steel **770**, `sound` ≈ **788**, steel sound ≈ **803**. | `near_duplicates_184.py` |
+| **Sliding** (`accelDFT`, `sound`, both tips) | All are byte-distinct, but many are the **same signal multiplied by −1** (correlation −1.000 at zero shift) or near copies (≥ 0.97). Distinct recordings among 920: `accelDFT` **838** (corrected 2026-12-16; earlier 797), steel 770, `sound` ≈ 788, steel sound ≈ 803. Many windows overlap by 0.5 s (`docs/01`, correction box). | `near_duplicates_184.py` |
 | **Across materials** | Searching all 920 × 920 pairs finds exactly **one** material pair sharing recordings: **C7_S3_M02 (brass) and C7_S3_M03 (bronze)**, in all four sliding channels. | `cross_duplicates_184.py` |
 | Side channels | Friction force, reflectance, temperature and images: 10–18 materials each have some duplicated instances. The readme warns that pressure/folding values were copied for rigid materials. | `duplicates_184.py` |
 

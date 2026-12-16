@@ -39,6 +39,7 @@ torchvision = { index = "pytorch-cu121" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["data: needs the LMT-184 cache and metadata"]
 
 [build-system]
 requires = ["uv_build>=0.12.0,<0.13.0"]

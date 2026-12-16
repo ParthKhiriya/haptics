@@ -4,6 +4,17 @@
 scripts in `analysis/step2_alignment/` run on the official 184 materials × 5 instances (920 sliding
 recordings per tip), unless a paper is cited.*
 
+> **Update 2026-12-16 (Day 1):**
+> - **The lag rule is explained.** The database cut the five vibration windows every 0.50 s but the
+>   five sound windows every 0.34 s. The difference, **0.16 s per instance**, is the step of the lag rule.
+>   It is a cutting error in the database, which our per-instance shift undoes.
+> - **Recomputed with the file-name instance index** (the struct field is wrong in 11 materials):
+>   **769 / 920** bare-finger clips are coupled (was 743), in 180 materials.
+> - The ≈ 10.5 min of aligned clips **overlap each other** (neighbouring windows share samples), so the
+>   unique aligned signal is shorter.
+> - §2 (seen-material split): instances overlap, so holding out an "instance" leaks. See the
+>   `docs/05` amendment.
+
 | Script | What it does | Output |
 |---|---|---|
 | `align_184.py` | Part 1: whether sound and vibration share the same copy structure. Part 2: for every recording, its own sound vs a control (the sound of a random **other** material). Tests: waveform cross-correlation, log-envelope cross-correlation, Zhan-style CCA on MFCCs, magnitude-squared coherence at 0 ms and at a 43 ms lag. | `out/align_184.csv` |
@@ -257,7 +268,7 @@ be worth a polite e-mail to the TUM authors, which would also be a good way to c
 1. **Leakage through duplicates.** In the 184, instances are often sign-flipped copies (I2 = −I1) or
    overlapping cuts (Step 1; also Section 1.3 above). A naive 80/20 instance split puts copies of
    training recordings into the test set. B is only valid **after deduplication**. We have checked
-   that every material keeps **≥ 3 distinct bare-finger vibrations** (797 distinct in total), so a
+   that every material keeps **≥ 3 distinct bare-finger vibrations** (838 distinct in total; overlaps: see update at top), so a
    deduplicated B split is possible: for example, 1 distinct instance per material for test, the rest
    for training.
 2. **B degenerates into classification + lookup.** If every test material was seen in training, the

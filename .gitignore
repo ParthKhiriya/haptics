@@ -38,3 +38,6 @@ analysis/**/out/*.npz
 context/*.pdf
 context/*.txt
 context/similarity_108_raw/
+
+# Pipeline cache (rebuilt by scripts/prepare_lmt184.py)
+/cache/

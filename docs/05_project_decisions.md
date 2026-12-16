@@ -81,7 +81,7 @@ for the image modality.
 |---|---|---|
 | Audio + vibration + image in one set | **yes**: 3 photos (12 MP) per instance + 70 crops (500 × 500) per instance in the paper's set (64,400) | yes, but the images are webcam 320 × 480, 20 + 20 per *material*, not tied to a recording |
 | Materials | **184** (8 classes) | 108 (9 categories) |
-| Sliding data per material | 5 × 1 s; 797 distinct vibrations in total after removing copies (≥ 3 per material) | ≈ 4.8 s train + test clips; test is cut from train (leaks) |
+| Sliding data per material | 5 × 1 s windows, often overlapping cuts of one recording; 838 distinct vibrations (≥ 3 per material) | ≈ 4.8 s train + test clips; test is cut from train (leaks) |
 | Vibration sampling | 3 kHz (band up to 1.5 kHz, enough for 20–1000 Hz) | 10 kHz |
 | Sound ↔ vibration | **bare finger: alignable** after a per-instance shift, 81 % of clips (`docs/04`) | material-level pairing only; no re-pairing works (`docs/02`) |
 | Contact | bare finger + 6 mm steel tip | 2.75 mm steel tip only |
@@ -109,7 +109,7 @@ WHC paper only, to compare directly with Zhan.
 | | **A. Bare finger** (`accelDFT`, `sound`) | **B. Steel tip** (`*SteelTooltip`) |
 |---|---|---|
 | Sound ↔ vibration alignment | **743 / 920 coupled** at the per-instance lag | **none** (chance level, `docs/04`) |
-| Distinct vibrations | 797 | 770 |
+| Distinct vibrations | 838 | 770 |
 | Default channel of the database | yes | no |
 | Relation to the experiment | participants feel the actuator with a finger | tool-mediated texture, as in most rendering work (Culbertson 2014) |
 
@@ -123,7 +123,7 @@ WHC paper only, to compare directly with Zhan.
 
 | | **A. Sliding** | **B. Tapping** |
 |---|---|---|
-| Distinct examples | 797 bare-finger clips | **184** (one tap per material, copied into all 5 instances) |
+| Distinct examples | 838 bare-finger clips (many overlap) | **184** (one tap per material, copied into all 5 instances) |
 | Training examples per fold (unseen split) | ≈ 640 clips from ≈ 147 materials | ≈ 147 taps, one per material |
 | Alignment | per-instance lag (`docs/04`) | onset-aligned, ≈ 43–45 ms ± jitter |
 | What it tests | texture (roughness, fineness) | hardness / impact |
@@ -546,3 +546,21 @@ Engineering defaults (not decisions, just how I will write it unless you object)
   - Ujitoko & Ban, EuroHaptics 2018;
   - Cai et al., IEEE RA-L 2021;
   - Li & Seifi, CHI 2026 (Sound2Hap).
+
+---
+
+## Amendment A1 — 2026-12-16: secondary split (D5 B) needs a new decision
+
+- **Found on Day 1:** many instances are overlapping windows of one recording (`docs/01`, correction box).
+  Holding out an "instance" therefore leaks, because the neighbouring training windows contain half of
+  the test signal.
+- **Primary split (D5 A, unseen materials): not affected.** Whole materials are held out.
+- **Options for the secondary split:**
+  - **(a) Drop it.** Report the unseen-material result only.
+  - **(b) Leak-free version** (implemented: `splits/seen_material_heldout_piece.json`).
+    - Only the **53 materials** that have ≥ 2 pieces sharing no vibration *and* no sound samples are tested.
+    - One piece per material is held out; everything else is training data.
+    - No separate validation set: hyperparameters come from the primary protocol.
+- **Recommendation: (b).** It keeps the in-distribution vs unseen comparison, and it is leak-free.
+  Caveat: the 53 materials are not a random sample (they are the ones recorded in several pieces).
+- **Decision:** ______
