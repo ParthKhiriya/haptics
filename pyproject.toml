@@ -1,28 +1,31 @@
 [project]
 name = "haptics"
-version = "0.1.0"
-description = "Add your description here"
+version = "0.2.0"
+description = "Audio and image to vibrotactile texture synthesis on the LMT-184 database (BTP, IIT Jodhpur)"
 readme = "README.md"
 authors = [
     { name = "ParthKhiriya", email = "b23ee1051@iitj.ac.in" }
 ]
 requires-python = ">=3.11"
 dependencies = [
-    "encodec>=0.1.1",
-    "h5py>=3.16.0",
     "librosa>=0.11.0",
     "matplotlib>=3.11.1",
     "numpy>=2.4.6",
+    "pyyaml>=6.0",
     "scikit-learn>=1.9.0",
     "scipy>=1.17.1",
     "soundfile>=0.14.0",
     "torch",
     "torchaudio",
+    "torchvision",
     "tqdm>=4.70.0",
+    "transformers>=4.46,<5",  # 5.x needs torch>=2.6; cu121 wheels stop at 2.5.1
 ]
 
-[project.scripts]
-haptics = "haptics:main"
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
 
 [[tool.uv.index]]
 name = "pytorch-cu121"
@@ -32,6 +35,10 @@ explicit = true
 [tool.uv.sources]
 torch = { index = "pytorch-cu121" }
 torchaudio = { index = "pytorch-cu121" }
+torchvision = { index = "pytorch-cu121" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
 
 [build-system]
 requires = ["uv_build>=0.12.0,<0.13.0"]

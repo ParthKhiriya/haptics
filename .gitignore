@@ -36,6 +36,5 @@ analysis/**/out/*.npz
 
 # Third-party papers and data (copyright; keep locally, cite in docs instead)
 context/*.pdf
-!context/LMT Haptic Texture Database.pdf
-!context/Sound2Hap.pdf
+context/*.txt
 context/similarity_108_raw/

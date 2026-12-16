@@ -167,11 +167,17 @@ Update the "CURRENT STEP" marker and add outcomes here as steps complete.
   reported numbers such as PCC ≈ 0.23 support that. **Treat all existing code, docs and reported
   results as unverified** until reproduced. Do not copy their claims into new work.
 - Datasets are git-ignored (`/dataset_108/`, `/dataset_184/`) and large; never commit them.
+- On `spectral-pipeline` the old pipeline (`scripts/`, `src/data|models|evaluation|utils`, `dft321/`,
+  old checkpoints and results) was removed on 2026-12-16. It is still on `main` and `controlled-*`.
+- The repo is **public**: never commit copyrighted papers (`context/*.pdf` and `*.txt` are git-ignored) or
+  dataset files.
 
 ## 6. Environment
 
 - Windows 11; shells: PowerShell (primary) and Git Bash.
 - Python 3.11, managed by **uv** (`pyproject.toml`, `uv.lock`, `.venv/`). Torch from the CUDA 12.1 index.
+  torch 2.5.1+cu121 is the newest wheel on that index, so `transformers` is pinned to <5
+  (5.x needs torch ≥ 2.6). The dev dependency group holds pytest.
 - GPU: **NVIDIA RTX 4050 Laptop, 6 GB VRAM** — model size, batch size and sequence length must fit
   this. Prefer approaches that train in hours, not days.
 
