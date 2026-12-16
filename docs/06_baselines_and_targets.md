@@ -206,19 +206,39 @@ Software target **12-23** (2–3 days beyond 12-20 are allowed; quality first). 
 - **Synthesis (D8):** one noise draw per test recording, scored as played. All spectral methods use the
   same seed per recording. The draw itself costs about 1 dB LSD (measured).
 
-**Table v1** (unseen materials, 184 materials, mean over materials; full table: `results/baselines/summary.md`):
+**Embeddings (all frozen, downloaded with Parth's OK on 2026-12-16):**
+- audio: hand-crafted log-mel statistics; AST (AudioSet) pooled output (`ast_pool`); AST mean of the patch
+  tokens inside the real 1 s (`ast_mean`; AST pads every clip to 10 s);
+- image, per material (mean of 350 crops): DINOv2-S (CLS + mean patch); ResNet-50 (ImageNet).
+- Sanity check: nearest *other* material has the same class for 76 % (DINOv2) / 73 % (ResNet) of
+  materials; chance is 28 %.
 
-| Method | LSD raw | LSD shape | Closed gap raw / shape |
-|---|---|---|---|
-| Floor / ceiling | 9.28 / 3.99 | 4.06 / 2.60 | 0 % / 100 % |
-| B0 frequency shift (selected) | 23.38 | 15.99 | −266 % / −817 % |
-| B1 global mean | 6.82 | 3.03 | 46 % / 71 % |
-| B2-A retrieval, log-mel statistics | 6.06 | 3.53 | 61 % / 37 % |
+**Table v1, unseen materials** (184 materials, mean over materials; S1 variant chosen on validation;
+full table incl. all variants and the seen split: `results/baselines/summary.md`):
 
-- B0 is far worse than a wrong material: its energy sits only in 150–400 Hz, and it is 15–33 dB too low
-  elsewhere. Its role is the perceptual comparison (S4), where it is the "no-learning default".
-- B2 with plain log-mel statistics already reaches 61 % (S2 is ≤ 6.11 dB). **So S2 alone is a weak bar;
-  S1 (beat B2 significantly) is the real test.** S2 stays as frozen.
-- Retrieval beats B1 on raw LSD (p_holm = 0.02) but is worse on shape: one real recording carries its
-  own random detail, while a mean spectrum is smooth.
-- Pretrained-embedding variants (B2-A, B2-I, B2-AI) are added when the encoders are downloaded.
+| Method | LSD raw | LSD shape | Closed gap raw | vs B1 (Wilcoxon, Holm) |
+|---|---|---|---|---|
+| Floor / ceiling | 9.28 / 3.99 | 4.06 / 2.60 | 0 % / 100 % | |
+| B0 frequency shift | 23.38 | 15.99 | −266 % | worse, p < 0.001 |
+| B1 global mean | 6.82 | 3.03 | 46 % | |
+| B2-A audio retrieval (log-mel) | **6.06** | 3.53 | **61 %** | better, p = 0.049 |
+| B2-I image retrieval (ResNet-50) | 7.91 | 3.89 | 26 % | worse, p = 0.004 |
+| B2-AI audio + image (log-mel + ResNet-50) | 6.32 | 3.66 | 56 % | n.s., p = 0.11 |
+
+What it shows:
+- **B0** is far worse than a wrong material: its energy sits only in 150–400 Hz (15–33 dB too low
+  elsewhere). Its role is the perceptual comparison (S4), as the no-learning default.
+- **S2 alone is a weak bar:** plain log-mel retrieval already reaches 61 % (S2 is ≤ 6.11 dB). **S1 (beat
+  B2-A = 6.06 dB significantly) is the real test.** S2 stays as frozen.
+- **Retrieval copies one real recording.** It helps on level but is worse than B1 on shape (3.5 vs 3.0 dB),
+  because one recording carries its own random detail. A model that predicts a mean spectrum can win on both.
+- **On new materials, the nearest photo is a poor guide** (worse than B1). AST beats log-mel at finding the
+  same material, but log-mel retrieval transfers better to unseen materials.
+- **Validation is noisy** (≈ 22 materials per fold): it picked ResNet-50 (val 7.29 vs 7.62), but DINOv2 is
+  better on test (7.08). The rule is kept; both rows are reported. Our model's image encoder is chosen
+  separately, on its own validation loss (D10).
+- **Seen split (53 materials):** image retrieval finds the same material 99 % of the time, so both encoders
+  return the same recording. Audio + image retrieval reaches 3.5 dB, *above* the ceiling (107 %): it picks the
+  most similar recording of the right material, which beats the *average* same-material recording that
+  defines the ceiling (3.66 vs 4.02 dB). Not a leak (pieces share no samples), but the closed-gap scale can
+  exceed 100 % for methods that select.

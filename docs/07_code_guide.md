@@ -8,7 +8,8 @@
 python scripts/prepare_lmt184.py     # 1. raw .mat -> cache (~30 min, once) + meta/lmt184_recordings.csv
 python scripts/make_splits.py        # 2. splits/*.json (frozen; same seed -> same files)
 python scripts/reference_bounds.py   # 3. ceiling / floor / S2 target -> results/
-python scripts/run_baselines.py      # 4. B0, B1, B2 on both splits -> results/baselines/ (~2 min)
+python scripts/compute_embeddings.py # 4. pretrained AST / DINOv2-S / ResNet-50 embeddings -> cache/ (~12 min, GPU)
+python scripts/run_baselines.py      # 5. B0, B1, B2 on both splits -> results/baselines/ (~2 min)
 python -m pytest                     # unit tests + data tests
 ```
 
@@ -31,6 +32,7 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `synthesis.py` | Predicted log-PSD → waveform: white noise shaped by the spectrum (D8). Same seed per test recording for every method. |
 | `features.py` | Audio log-mel (16 kHz, 64 bands, 25 ms / 10 ms) and its clip statistics. |
 | `baselines.py` | B0 (frequency shift, carrier), B1 (global mean), B2 (retrieval with any embedding). Interface `fit(ctx, train_idx)` / `predict(ctx, idx) -> (waveform, spectrum)`, which our models will follow too. |
+| `embeddings.py` | Frozen pretrained embeddings: AST (audio, per recording), DINOv2-S and ResNet-50 (image, mean over a material's 350 crops). |
 | `evaluation.py` | Shared harness: fits each method per fold, scores val + test distinct recordings, frozen aggregation, Wilcoxon + Holm comparisons. |
 
 ## Committed outputs

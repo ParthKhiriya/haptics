@@ -9,7 +9,17 @@ References (pooled means): ceiling raw 3.99 / shape 2.60 dB, floor raw 9.28 / sh
 | B0-freqshift **(S1)** | 23.42 | 23.38 (23.35) | 15.99 | -266 % | -817 % | 4.26 | +0.77 | 110 | 2 % | 15 % | 0.37 |
 | B0-carrier | 38.64 | 38.57 (38.63) | 18.04 | -553 % | -957 % | 6.26 | +0.78 | 156 | 3 % | 13 % | 0.72 |
 | B1-global-mean **(S1)** | 6.74 | 6.82 (6.16) | 3.03 | 46 % | 71 % | 6.20 | -0.92 | 60 | 2 % | 14 % | 0.55 |
+| B2-A-ast_mean | 6.39 | 6.31 (5.63) | 3.58 | 56 % | 33 % | 5.32 | -0.99 | 71 | 8 % | 30 % | 0.21 |
+| B2-A-ast_pool | 6.51 | 6.65 (6.08) | 3.60 | 50 % | 32 % | 5.64 | -0.38 | 72 | 9 % | 27 % | 0.26 |
 | B2-A-logmel **(S1)** | 5.74 | 6.06 (5.33) | 3.53 | 61 % | 37 % | 4.94 | -1.06 | 73 | 9 % | 37 % | 0.39 |
+| B2-I-dinov2s | 7.62 | 7.08 (6.26) | 3.69 | 42 % | 26 % | 6.33 | +0.06 | 75 | 8 % | 29 % | 0.61 |
+| B2-I-resnet50 **(S1)** | 7.29 | 7.91 (7.05) | 3.89 | 26 % | 12 % | 7.28 | +0.28 | 80 | 4 % | 21 % | 0.65 |
+| B2-AI-ast_mean+dinov2s | 6.85 | 6.65 (6.17) | 3.66 | 50 % | 27 % | 5.73 | -0.53 | 73 | 6 % | 27 % | 0.52 |
+| B2-AI-ast_mean+resnet50 | 6.62 | 6.84 (6.47) | 3.74 | 46 % | 22 % | 5.98 | -0.21 | 78 | 6 % | 27 % | 0.62 |
+| B2-AI-ast_pool+dinov2s | 7.09 | 6.70 (6.18) | 3.60 | 49 % | 31 % | 5.85 | -0.72 | 74 | 7 % | 27 % | 0.54 |
+| B2-AI-ast_pool+resnet50 | 6.98 | 6.88 (6.41) | 3.63 | 45 % | 30 % | 5.96 | -0.38 | 74 | 6 % | 26 % | 0.49 |
+| B2-AI-logmel+dinov2s | 6.66 | 6.14 (5.54) | 3.65 | 59 % | 29 % | 5.03 | -0.95 | 73 | 11 % | 36 % | 0.55 |
+| B2-AI-logmel+resnet50 **(S1)** | 6.58 | 6.32 (5.62) | 3.66 | 56 % | 28 % | 5.38 | -1.21 | 76 | 10 % | 34 % | 0.80 |
 
 ### seen_material_heldout_piece
 
@@ -20,11 +30,23 @@ References (pooled means): ceiling raw 3.80 / shape 2.56 dB, floor raw 8.74 / sh
 | B0-freqshift **(S1)** | n/a | 20.88 (21.58) | 15.70 | -246 % | -802 % | 5.70 | +4.14 | 115 | 2 % | 12 % | nan |
 | B0-carrier | n/a | 34.67 (35.00) | 18.87 | -525 % | -1020 % | 8.47 | +7.02 | 167 | 2 % | 9 % | nan |
 | B1-global-mean **(S1)** | n/a | 6.36 (6.29) | 3.00 | 48 % | 70 % | 5.31 | +2.62 | 61 | 2 % | 9 % | nan |
+| B2-A-ast_mean | n/a | 4.17 (3.48) | 2.83 | 93 % | 81 % | 3.27 | -0.42 | 59 | 33 % | 53 % | nan |
+| B2-A-ast_pool | n/a | 4.62 (3.48) | 2.85 | 83 % | 80 % | 3.51 | -0.79 | 58 | 30 % | 50 % | nan |
 | B2-A-logmel **(S1)** | n/a | 5.22 (4.29) | 3.10 | 71 % | 63 % | 4.23 | +0.18 | 65 | 22 % | 41 % | nan |
+| B2-I-dinov2s | n/a | 3.96 (3.28) | 2.73 | 97 % | 88 % | 2.88 | -0.13 | 49 | 38 % | 53 % | nan |
+| B2-I-resnet50 **(S1)** | n/a | 3.96 (3.28) | 2.73 | 97 % | 88 % | 2.88 | -0.13 | 49 | 38 % | 53 % | nan |
+| B2-AI-ast_mean+dinov2s | n/a | 3.48 (2.68) | 2.49 | 107 % | 105 % | 2.50 | -0.48 | 41 | 44 % | 67 % | nan |
+| B2-AI-ast_mean+resnet50 | n/a | 3.47 (2.68) | 2.50 | 107 % | 105 % | 2.43 | -0.31 | 42 | 44 % | 68 % | nan |
+| B2-AI-ast_pool+dinov2s | n/a | 3.49 (2.88) | 2.51 | 106 % | 104 % | 2.36 | -0.39 | 42 | 43 % | 63 % | nan |
+| B2-AI-ast_pool+resnet50 | n/a | 3.48 (2.91) | 2.49 | 106 % | 105 % | 2.44 | -0.38 | 41 | 44 % | 64 % | nan |
+| B2-AI-logmel+dinov2s | n/a | 4.01 (2.91) | 2.44 | 96 % | 108 % | 3.04 | -0.89 | 41 | 41 % | 64 % | nan |
+| B2-AI-logmel+resnet50 **(S1)** | n/a | 4.01 (2.84) | 2.46 | 96 % | 107 % | 3.05 | -0.99 | 42 | 41 % | 64 % | nan |
 
-Selected variants (lower validation raw LSD, unseen folds): B0 = B0-freqshift, B1-global-mean = B1-global-mean, B2-A = B2-A-logmel
+Selected variants (lower validation raw LSD, unseen folds): B0 = B0-freqshift, B1-global-mean = B1-global-mean, B2-A = B2-A-logmel, B2-I = B2-I-resnet50, B2-AI = B2-AI-logmel+resnet50
 
 Paired Wilcoxon vs B1 on test raw LSD (unseen, per material, Holm):
 
-- B0-freqshift: 23.38 vs 6.82 dB, p_holm = 1.2e-31, rank-biserial r = +1.00
-- B2-A-logmel: 6.06 vs 6.82 dB, p_holm = 0.024, rank-biserial r = -0.19
+- B0-freqshift: 23.38 vs 6.82 dB, p_holm = 2.4e-31, rank-biserial r = +1.00
+- B2-A-logmel: 6.06 vs 6.82 dB, p_holm = 0.049, rank-biserial r = -0.19
+- B2-I-resnet50: 7.91 vs 6.82 dB, p_holm = 0.0042, rank-biserial r = +0.27
+- B2-AI-logmel+resnet50: 6.32 vs 6.82 dB, p_holm = 0.11, rank-biserial r = -0.14

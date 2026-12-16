@@ -108,10 +108,12 @@ ambitious one that is not finished.
      29 tests. Code guide: `docs/07_code_guide.md`.
      - Amendments: docs/06 (aggregation rule; ceiling excludes overlapping windows; S2 = raw LSD ≤ 6.11 dB).
      - docs/05 A1 decided: the secondary split is the leak-free held-out piece on 53 materials.
-   - **Day 2 (2026-12-16): in progress.** B0 (2 variants), B1, B2-A (log-mel) done on both splits:
-     `results/baselines/summary.md`, details in the docs/06 Day 2 amendment.
-     - Unseen, raw LSD: B0 23.4, B1 6.82 (46 %), B2-A log-mel 6.06 (61 %). S2 alone is weak; S1 vs B2 is the real bar.
-     - Pending: pretrained embeddings (AST audio; DINOv2-S / ResNet-50 image) need the user's OK to download.
+   - **Day 2 (2026-12-16): done.** B0, B1, B2-A / B2-I / B2-AI (log-mel, AST, DINOv2-S, ResNet-50) on both splits:
+     `results/baselines/summary.md`; details and interpretation in the docs/06 Day 2 amendment.
+     - Unseen, raw LSD: B0 23.4, B1 6.82 (46 %), **B2-A log-mel 6.06 (61 %) = the S1 bar**, B2-I 7.91, B2-AI 6.32.
+     - S2 alone is weak (retrieval meets it); retrieval is worse than B1 on shape.
+     - Pretrained weights are in the user's HF / torch caches; embeddings in `cache/embeddings/`.
+   - Next: Day 3 = our audio model, clip-level vs frame-level (D6 ablation).
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 
