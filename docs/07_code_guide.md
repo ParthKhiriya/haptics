@@ -12,6 +12,8 @@ python scripts/compute_embeddings.py # 4. pretrained AST / DINOv2-S / ResNet-50 
 python scripts/run_baselines.py      # 5. B0, B1, B2 on both splits -> results/baselines/ (~2 min)
 python scripts/run_audio_models.py tune   # 6a. our audio models, validation folds only (tuning)
 python scripts/run_audio_models.py final  # 6b. frozen config, val + test, both splits (~35 min, GPU)
+python scripts/run_b4_zhan.py final       # 7. B4 Zhan re-implementation, both splits (~3 h, GPU)
+python scripts/s1_report.py               # 8. S1 / S2 report: main model vs B0-B4 -> results/s1_audio.*
 python -m pytest                     # unit tests + data tests
 ```
 
@@ -30,11 +32,13 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `dsp.py` | Filters, resampling 44.1 → 3 kHz, coherence at a lag. |
 | `metrics.py` | **Frozen** metrics: LSD raw/shape, band errors, centroid, level, closed gap, retrieval rank. |
 | `stats.py` | **Frozen** aggregation and tests: per-material means, Wilcoxon + Holm, bootstrap CI. |
-| `references.py` | Ceiling and floor per recording. |
+| `references.py` | Ceiling and floor per recording; post-hoc oracle material mean (fair upper reference for averaging models). |
 | `synthesis.py` | Predicted log-PSD → waveform: white noise shaped by the spectrum (D8). Same seed per test recording for every method. |
 | `features.py` | Audio log-mel (16 kHz, 64 bands, 25 ms / 10 ms) and its clip statistics. |
 | `baselines.py` | B0 (frequency shift, carrier), B1 (global mean), B2 (retrieval with any embedding), B3 (k-NN average: neighbour level or neighbour spectrum). Interface `fit(ctx, train_idx)` / `predict(ctx, idx) -> (waveform, spectrum)`, which our models will follow too. |
 | `embeddings.py` | Frozen pretrained embeddings: AST (audio, per recording), DINOv2-S and ResNet-50 (image, mean over a material's 350 crops). |
+| `context.py` | Loads cache, metadata, real spectra and cached input features into one `Context` (used by all run scripts). |
+| `models/zhan.py` | B4: Zhan et al. 2024 Residual U-Net (Table I), LMS features, inverse mel + Griffin-Lim (docs/09). |
 | `models/audio_net.py` | Our CNN: log-mel in, a vibration spectrum per 10 ms frame out; power-mean pooling. |
 | `models/audio_methods.py` | M0 ridge, M1/M1b/M2 CNN variants (D6 ablation), training with early stopping, seed ensembles. |
 | `evaluation.py` | Shared harness: fits each method per fold, scores val + test distinct recordings, frozen aggregation, Wilcoxon + Holm comparisons. |
@@ -49,6 +53,8 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `splits/seen_material_heldout_piece.json` | the secondary split (leak-free, 53 materials; docs/05 A1, decided 2026-12-16) |
 | `results/reference_bounds*.{json,csv}` | ceiling, floor, S2 target |
 | `configs/audio_model.yaml` | frozen CNN hyperparameters (with the tuning trials in comments) |
+| `results/b4_zhan/` | B4 per-recording scores, training losses |
+| `results/s1_audio.{md,json}` | the S1 / S2 decision table for the audio task |
 | `results/audio_models/` | per-recording scores, `summary.md`, `tuning_log.jsonl` (every validation trial) |
 | `results/baselines/` | per-recording scores per split, `summary.json`, `summary.md` (the baseline table) |
 

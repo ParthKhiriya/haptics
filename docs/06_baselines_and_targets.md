@@ -281,3 +281,18 @@ simple neighbour average. Parth decided to add it before any model exists.
   (raw / shape, synthesised like every spectral method).
 - We report both scales: closed gap to the ceiling (frozen) and B1 → oracle mean (fair for averaging
   models). Day 3 result: our model 93 % / 80 %; B3 82 % / 60 %.
+
+---
+
+## Amendment 2026-12-17 (Day 4): B4 result, and S1 is not met
+
+- **B4** (Zhan 2024 re-implementation, `docs/09`): 4.43 dB raw, 2.92 shape on unseen-material test folds.
+- **S1 result** (`results/s1_audio.md`, M2 vs B0, B1, B2-A, B3, B4, Holm over five):
+  - B0, B1, B2-A, B3: beaten, p_holm ≤ 2e-8.
+  - **B4: 4.34 vs 4.43 dB, p_holm = 0.074 → not significant. S1 is NOT met.**
+- Secondary: M2 beats B4 on shape LSD (2.73 vs 2.92, p_holm = 1.2e-7).
+- S2 met (93 %).
+- No criterion changes. Any new model built after seeing this result is labelled **post hoc**, selected on
+  validation only, and reported next to the frozen M2 result, never instead of it.
+- What the paper can still claim: "a model 15× smaller matches the best published architecture on raw LSD
+  and beats it on spectral shape; both beat retrieval." S4 (people) now decides M2 vs B4.

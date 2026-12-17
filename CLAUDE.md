@@ -121,7 +121,13 @@ ambitious one that is not finished.
      - D6 ablation not significant (clip 4.42, paired clip 4.45). Ridge on log-mel stats 4.59 (also beats B3).
      - Fair scale for averaging models: oracle material mean 3.72 dB; M2 closes 80 % of B1 → oracle (post-hoc reference).
      - Validation is optimistic (4.00 val vs 4.34 test) because of early stopping.
-   - Next: Day 4 = B4 (Zhan 2024 re-implementation).
+   - **Day 4 (2026-12-17): done.** B4 = Zhan 2024 Residual U-Net, re-implemented from the paper's Tables I–II:
+     `docs/09_b4_zhan.md`, `results/b4_zhan/`, S1 report `results/s1_audio.md`.
+     - B4: 4.43 dB raw, 2.92 shape (test). M2 vs B4: raw p_holm 0.074 → **S1 NOT met**; shape 2.73 vs 2.92, p 1e-7 (M2 better).
+     - Both have level error 3.30 dB; B4 is biased low (−1.45 dB). B4 has 16.7 M parameters, M2 0.22 M per net.
+     - docs/06 Day 4 amendment: no criterion moved; any later model is post hoc. S4 (people) decides M2 vs B4.
+     - Shared loader `src/haptics/context.py`; oracle reference added to `scripts/reference_bounds.py`.
+   - Next: the user decides between a post-hoc audio-model improvement and going on to Day 5 (image, audio + image, B5).
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 

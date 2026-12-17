@@ -6,6 +6,9 @@ Uses the frozen aggregation (haptics.stats): per distinct recording -> per mater
 over materials pooled across folds, plus per-fold means. Also prints the S2 target: the raw LSD that
 corresponds to a 60 % closed gap under this aggregation.
 
+Also the post-hoc oracle material mean (references.oracle_mean_lsd), the fair upper reference for
+averaging models.
+
 Writes results/reference_bounds.json and results/reference_bounds_per_material.csv.
 """
 from __future__ import annotations
@@ -21,10 +24,10 @@ from haptics.data.lmt184 import load_cache
 from haptics.data.metadata import read_recordings_table, read_shared_pairs
 from haptics.data.splits import load_split
 from haptics.metrics import closed_gap, log_psd
-from haptics.references import reference_lsd
+from haptics.references import oracle_mean_lsd, reference_lsd
 from haptics.stats import per_material_mean, summarize
 
-KEYS = ("ceiling_raw", "ceiling_shape", "floor_raw", "floor_shape")
+KEYS = ("ceiling_raw", "ceiling_shape", "floor_raw", "floor_shape", "oracle_raw", "oracle_shape")
 S2_CLOSED_GAP = 0.60
 
 
@@ -35,7 +38,11 @@ def main():
     assert (table["rec_id"] == data.rec_id).all(), "metadata table and cache are out of sync"
     split = load_split(cfg.splits_dir / "unseen_material_5fold.json")
 
-    ref = reference_lsd(log_psd(data.accel), table, read_shared_pairs(cfg.shared_pairs_csv, "vibration"))
+    db, shared = log_psd(data.accel), read_shared_pairs(cfg.shared_pairs_csv, "vibration")
+    ref = reference_lsd(db, table, shared)
+    oracle = oracle_mean_lsd(db, table, shared, cfg.seed)          # post hoc (docs/06 Day 3 amendment)
+    assert (oracle["index"] == ref["index"]).all()
+    ref.update(oracle_raw=oracle["oracle_raw"], oracle_shape=oracle["oracle_shape"])
     rec_mat = table["material"][ref["index"]]
     fold_of = {m: f["fold"] for f in split["folds"] for m in f["test_materials"]}
 

@@ -1,0 +1,40 @@
+"""Load everything the methods read (cache, metadata, real spectra, input features) into one Context.
+
+Input transforms are computed once and cached in cache/ (git-ignored).
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import numpy as np
+
+from haptics.baselines import Context
+from haptics.data.lmt184 import load_cache
+from haptics.data.metadata import read_recordings_table
+from haptics.features import log_mel, log_mel_stats, resample_sound
+from haptics.metrics import log_psd
+
+
+def cached(path: Path, compute):
+    if path.exists():
+        return np.load(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    x = compute()
+    np.save(path, x)
+    return x
+
+
+def load_context(cfg, zhan: bool = False) -> Context:
+    data = load_cache(cfg.cache_file)
+    table = read_recordings_table(cfg.recordings_csv)
+    assert (table["rec_id"] == data.rec_id).all(), "metadata table and cache are out of sync"
+    ctx = Context(data=data, table=table, accel_db=log_psd(data.accel), seed=cfg.seed)
+    feat = cfg.cache_dir / "features"
+    ctx.features["audio_logmel"] = cached(feat / "logmel_stats.npy", lambda: log_mel_stats(data.sound))
+    ctx.features["spec_logmel"] = cached(feat / "logmel_full.npy",
+                                         lambda: log_mel(resample_sound(data.sound)).astype(np.float32))
+    if zhan:
+        from haptics.models.zhan import sound_lms, vibration_lms
+        ctx.features["zhan_sound_lms"] = cached(feat / "zhan_sound_lms.npy", lambda: sound_lms(data.sound))
+        ctx.features["zhan_vib_lms"] = cached(feat / "zhan_vib_lms.npy", lambda: vibration_lms(data.accel))
+    return ctx

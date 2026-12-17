@@ -26,14 +26,10 @@ from datetime import datetime
 import numpy as np
 import yaml
 
-from haptics.baselines import Context
 from haptics.config import REPO_ROOT, load_config
-from haptics.data.lmt184 import load_cache
-from haptics.data.metadata import read_recordings_table
+from haptics.context import load_context
 from haptics.data.splits import load_split
 from haptics.evaluation import compare, read_rows, run_split, summarize_rows, write_rows
-from haptics.features import log_mel, log_mel_stats, resample_sound
-from haptics.metrics import log_psd
 from haptics.models.audio_methods import AudioCNN, CNNConfig, RidgeAudio
 
 SPLITS = ("unseen_material_5fold", "seen_material_heldout_piece")
@@ -45,27 +41,6 @@ VARIANTS = {   # name -> (kind, CNNConfig overrides)
 }
 LONG_NAME = {"M0": "M0-ridge-logmel", "M1": "M1-cnn-clip-material", "M2": "M1b-cnn-clip-paired",
              "M3": "M2-cnn-segments-paired"}
-
-
-def cached(path, compute):
-    if path.exists():
-        return np.load(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    x = compute()
-    np.save(path, x)
-    return x
-
-
-def load_context(cfg) -> Context:
-    data = load_cache(cfg.cache_file)
-    table = read_recordings_table(cfg.recordings_csv)
-    assert (table["rec_id"] == data.rec_id).all(), "metadata table and cache are out of sync"
-    ctx = Context(data=data, table=table, accel_db=log_psd(data.accel), seed=cfg.seed)
-    ctx.features["audio_logmel"] = cached(cfg.cache_dir / "features" / "logmel_stats.npy",
-                                          lambda: log_mel_stats(data.sound))
-    ctx.features["spec_logmel"] = cached(cfg.cache_dir / "features" / "logmel_full.npy",
-                                         lambda: log_mel(resample_sound(data.sound)).astype(np.float32))
-    return ctx
 
 
 def build(variants, cnn_params: dict):
