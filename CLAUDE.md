@@ -127,7 +127,14 @@ ambitious one that is not finished.
      - Both have level error 3.30 dB; B4 is biased low (−1.45 dB). B4 has 16.7 M parameters, M2 0.22 M per net.
      - docs/06 Day 4 amendment: no criterion moved; any later model is post hoc. S4 (people) decides M2 vs B4.
      - Shared loader `src/haptics/context.py`; oracle reference added to `scripts/reference_bounds.py`.
-   - Next: the user decides between a post-hoc audio-model improvement and going on to Day 5 (image, audio + image, B5).
+   - 2026-12-17: the user decided to finish all days first and improve M2 in the buffer (ideas in docs/09 §4;
+     must happen before the experiment stimuli are generated).
+   - **Day 5 (2026-12-17): image models done**, `docs/10_image_models.md`, `results/image_models/`.
+     - Frozen DINOv2-S crop embeddings (random crop per step); same trainer as M2; AI1 = M2 + image branch at the output head.
+     - Unseen test: image only I1 5.71 (beats B1 6.82, B2-I 7.91); **AI1 4.21 vs M2 4.34: S3 met by the frozen CI rule**
+       (−0.125, CI [−0.247, −0.005]), but fragile: Wilcoxon n.s., 92/184 materials better, shape slightly worse.
+       The image fixes level on a few badly failed materials (tar, iroko, rosewood, float glass).
+     - B5 (Cai 2021): the public code is tied to 9 seen classes and lacks its spectrogram settings; re-implementation decision pending.
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 

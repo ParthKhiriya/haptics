@@ -1,11 +1,13 @@
 """Pretrained embeddings for retrieval (src/haptics/embeddings.py) -> cache/embeddings/ (git-ignored).
 
-    python scripts/compute_embeddings.py [--only audio|image] [--force]
+    python scripts/compute_embeddings.py [--only audio|image|crops] [--force]
 
 Writes one row per recording (920, aligned with the cache), which run_baselines.py picks up:
   audio_ast_pool.npy, audio_ast_mean.npy          per recording (its own sound)
   image_dinov2s.npy, image_resnet50.npy           per recording = its material's mean crop embedding
 and the per-material image arrays in cache/embeddings/materials/.
+``crops`` (Day 5) writes every crop's embedding, cache/embeddings/crops/image_<model>.npy, float16
+(184, 350, d) in the order of materials.npy, and checks that their mean reproduces the material means.
 """
 from __future__ import annotations
 
@@ -22,7 +24,7 @@ from haptics.embeddings import ast_embeddings, image_embeddings
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", choices=("audio", "image"))
+    ap.add_argument("--only", choices=("audio", "image", "crops"))
     ap.add_argument("--force", action="store_true")
     args = ap.parse_args()
     cfg = load_config()
@@ -50,6 +52,20 @@ def main():
             print(f"  image_{k}: {emb[k].shape} per material")
         np.save(out / "materials" / "materials.npy", np.array(mats))
         print(f"  images done in {time.time() - t:.0f} s")
+
+    if args.only == "crops" and (args.force or not (out / "crops" / "image_dinov2s.npy").exists()):
+        t = time.time()
+        mats = list(np.load(out / "materials" / "materials.npy"))
+        emb = image_embeddings(cfg.dataset_184_root, mats, per_crop=True)
+        (out / "crops").mkdir(exist_ok=True)
+        for k in ("dinov2s", "resnet50"):
+            crops = emb[f"{k}_crops"]
+            ref = np.load(out / "materials" / f"image_{k}.npy")
+            err = np.abs(crops.mean(axis=1) - ref).max() / np.abs(ref).max()
+            assert err < 1e-3, f"{k}: crop means differ from the cached material means ({err:.2g})"
+            np.save(out / "crops" / f"image_{k}.npy", crops.astype(np.float16))
+            print(f"  crops image_{k}: {crops.shape}, matches material means (rel. err {err:.1g})")
+        print(f"  crops done in {time.time() - t:.0f} s")
 
 
 if __name__ == "__main__":

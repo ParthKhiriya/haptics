@@ -112,8 +112,9 @@ def fit_seed(train_idx: np.ndarray, seed: int) -> int:
 class RidgeAudio:
     ALPHAS = np.logspace(-1, 4, 11)
 
-    def __init__(self, name: str = "M0-ridge-logmel", feature: str = "audio_logmel"):
+    def __init__(self, name: str = "M0-ridge-logmel", feature: str = "audio_logmel", alphas: np.ndarray | None = None):
         self.name, self.feature = name, feature
+        self.alphas = self.ALPHAS if alphas is None else np.asarray(alphas, float)
         self.chosen_alphas: list[float] = []
         self.fixed_alpha: float | None = None
 
@@ -127,10 +128,10 @@ class RidgeAudio:
         z = self._z(ctx, idx)
         if val_idx is not None and len(val_idx):
             scores = []
-            for a in self.ALPHAS:
+            for a in self.alphas:
                 m = Ridge(alpha=a).fit(z, y, sample_weight=w)
                 scores.append(spectral_score(ctx, m.predict(self._z(ctx, val_idx)), val_idx))
-            alpha = float(self.ALPHAS[int(np.argmin(scores))])
+            alpha = float(self.alphas[int(np.argmin(scores))])
             self.chosen_alphas.append(alpha)
         else:
             if self.fixed_alpha is None:
@@ -232,6 +233,7 @@ class AudioCNN:
         if not use_val and self.fixed_epochs is None:
             raise RuntimeError(f"{self.name}: no validation data and no fixed_epochs")
         data = (self._norm(ctx, idx), self._tensor(y), self._tensor(masks, torch.bool), self._tensor(w))
+        self._prepare(ctx, np.asarray(train_idx), idx)
         self.nets, self.curves = [], []
         for i in range(self.cfg.n_ensemble):
             net, epoch, score, curve = self._train_one(ctx, data, prior, val_idx if use_val else None, seed + i)
@@ -247,8 +249,7 @@ class AudioCNN:
         torch.manual_seed(seed)
         rng = np.random.default_rng(seed)
         X, Y, M, W = data
-        net = AudioNet(width=cfg.width, dropout=cfg.dropout,
-                       prior_db=torch.tensor(prior, dtype=torch.float32)).to(self.device)
+        net = self._make_net(torch.tensor(prior, dtype=torch.float32)).to(self.device)
         opt = torch.optim.AdamW(net.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
         n_epochs = cfg.max_epochs if val_idx is not None else self.fixed_epochs
         best_score, best_state, best_epoch, curve = np.inf, None, n_epochs, []
@@ -256,8 +257,9 @@ class AudioCNN:
             net.train()
             perm = rng.permutation(len(X))
             for b in range(0, len(perm), cfg.batch):
-                j = torch.as_tensor(perm[b:b + cfg.batch], device=self.device)
-                pred = pool_db(net(self._augment(X[j])), M[j])                  # (B, S, 84)
+                pj = perm[b:b + cfg.batch]
+                j = torch.as_tensor(pj, device=self.device)
+                pred = pool_db(self._net_out(net, self._augment(X[j]), self._samples[pj], rng), M[j])  # (B, S, 84)
                 per_sample = ((pred - Y[j]) ** 2).mean(dim=(1, 2))
                 loss = (per_sample * W[j]).sum() / W[j].sum()
                 opt.zero_grad(set_to_none=True)
@@ -274,6 +276,18 @@ class AudioCNN:
             net.load_state_dict(best_state)
         return net.eval(), best_epoch, best_score, curve
 
+    # -- hooks (overridden by the image models, models/image_methods.py)
+    def _prepare(self, ctx: Context, train_idx: np.ndarray, samples: np.ndarray) -> None:
+        """Called once per fit, before the networks are trained; `samples` = training recordings."""
+        self._samples = samples
+
+    def _make_net(self, prior: torch.Tensor) -> torch.nn.Module:
+        return AudioNet(width=self.cfg.width, dropout=self.cfg.dropout, prior_db=prior)
+
+    def _net_out(self, net, x: torch.Tensor, rec_idx: np.ndarray, rng: np.random.Generator | None) -> torch.Tensor:
+        """Frame-wise output (B, 84, T) for log-mel input x of recordings rec_idx; rng is None at inference."""
+        return net(x)
+
     # -- inference
     @torch.no_grad()
     def _frames(self, ctx: Context, idx: np.ndarray, nets, batch: int = 256) -> np.ndarray:
@@ -285,7 +299,7 @@ class AudioCNN:
             for net in nets:
                 was_training = net.training
                 net.eval()
-                acc = acc + net(x)
+                acc = acc + self._net_out(net, x, idx[i:i + batch], None)
                 net.train(was_training)
             out.append((acc / len(nets)).cpu().numpy())
         return np.concatenate(out)

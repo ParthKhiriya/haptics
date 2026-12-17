@@ -1,0 +1,18 @@
+# Image branch of our models (src/haptics/models/image_methods.py, ImageConfig).
+# The trainer hyperparameters are the FROZEN ones in configs/audio_model.yaml, so every modality gets the
+# same training budget (docs/05 D12). Only the values below were tuned, on the unseen-material
+# VALIDATION folds only; every trial is in results/image_models/tuning_log.jsonl.
+# FROZEN 2026-12-17 before `run_image_models.py final` scored any test fold.
+# Trials (val raw LSD):
+#   encoder (I1): dinov2s 5.50, resnet50 5.76  (I0 ridge: 5.68 / 6.18)
+#   I1 proj 16 / 64 / 256: 5.47 / 5.50 / 5.48; I1 eval mean_output: 5.51
+#   AI1 (proj 64) p_drop_image 0.0 / 0.3 / 0.6: 3.92 / 3.99 / 3.97; proj 16 at p 0.3: 4.00
+#   M2 (audio only, same trainer) re-run as a check: 3.996 (logged 2026-12-16: 4.00)
+encoder: dinov2s
+image_only:                 # I1
+  proj: 16
+  eval_crops: mean_embedding
+audio_image:                # AI1 = M2 + image branch at the output head
+  proj: 64
+  p_drop_image: 0.0
+  eval_crops: mean_embedding

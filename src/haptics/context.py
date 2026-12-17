@@ -24,7 +24,10 @@ def cached(path: Path, compute):
     return x
 
 
-def load_context(cfg, zhan: bool = False) -> Context:
+IMAGE_MODELS = ("dinov2s", "resnet50")
+
+
+def load_context(cfg, zhan: bool = False, images: bool = False) -> Context:
     data = load_cache(cfg.cache_file)
     table = read_recordings_table(cfg.recordings_csv)
     assert (table["rec_id"] == data.rec_id).all(), "metadata table and cache are out of sync"
@@ -37,4 +40,12 @@ def load_context(cfg, zhan: bool = False) -> Context:
         from haptics.models.zhan import sound_lms, vibration_lms
         ctx.features["zhan_sound_lms"] = cached(feat / "zhan_sound_lms.npy", lambda: sound_lms(data.sound))
         ctx.features["zhan_vib_lms"] = cached(feat / "zhan_vib_lms.npy", lambda: vibration_lms(data.accel))
+    if images:      # scripts/compute_embeddings.py (default run, then --only crops)
+        emb = cfg.cache_dir / "embeddings"
+        mats = list(np.load(emb / "materials" / "materials.npy"))
+        row = {m: i for i, m in enumerate(mats)}
+        ctx.crop_row = np.array([row[m] for m in data.material])
+        for k in IMAGE_MODELS:
+            ctx.features[f"image_{k}"] = np.load(emb / f"image_{k}.npy")           # material mean, per recording
+            ctx.crops[k] = np.load(emb / "crops" / f"image_{k}.npy")                # float16 (184, 350, d)
     return ctx

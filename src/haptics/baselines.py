@@ -55,6 +55,8 @@ class Context:
     seed: int
     features: dict[str, np.ndarray] = field(default_factory=dict)   # name -> (920, d)
     converted: dict[str, np.ndarray] = field(default_factory=dict)  # B0 name -> (920, 3000), unscaled
+    crops: dict[str, np.ndarray] = field(default_factory=dict)      # image model -> (184, 350, d) per-crop embeddings
+    crop_row: np.ndarray | None = None                              # (920,) row of each recording's material in crops
 
     def seeds(self, idx: np.ndarray) -> list[int]:
         return [noise_seed(r, self.seed) for r in self.table["rec_id"][idx]]

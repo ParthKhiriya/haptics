@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -51,3 +52,21 @@ def load_config(path: str | os.PathLike | None = None) -> DataConfig:
         results_dir=_resolve(raw["results_dir"]),
         seed=int(raw["seed"]),
     )
+
+
+def git_hash() -> str:
+    """Short hash of the checked-out commit (logged with every result)."""
+    try:
+        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, capture_output=True,
+                              text=True, timeout=10).stdout.strip()
+    except Exception:
+        return "unknown"
+
+
+def parse_sets(items) -> dict:
+    """Command-line overrides ``key=value`` (values parsed as YAML) -> dict."""
+    out = {}
+    for it in items or []:
+        k, v = it.split("=", 1)
+        out[k] = yaml.safe_load(v)
+    return out

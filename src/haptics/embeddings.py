@@ -11,7 +11,9 @@ Audio, one vector per recording (the bare-finger contact sound, 44.1 kHz -> 16 k
   (12 frequency x 9 time patches), 768-d. Same forward pass.
 
 Image, one vector per **material** (mean over all 350 crops: 5 instances x 70, TexTUM_Adjusted_64400).
-The crop-to-instance mapping is not verified, so images are only used at material level:
+The crop-to-instance mapping is not verified, so images are only used at material level. With
+``per_crop=True`` the individual crop embeddings are returned too, (n_materials, 350, d) in file-name
+order; our image models sample a random crop per training step as augmentation (docs/05 D10):
 * ``dinov2s``: DINOv2 ViT-S/14 (Oquab et al., TMLR 2024; facebook/dinov2-small), CLS token concatenated
   with the mean patch token, as in DINOv2's linear evaluation (768-d). Resize 256, centre crop 224.
 * ``resnet50``: torchvision ResNet-50, ImageNet IMAGENET1K_V2 weights, global-average-pooled features
@@ -99,8 +101,8 @@ class _Crops(Dataset):
 
 @torch.no_grad()
 def image_embeddings(dataset_root: Path, materials: list[str], batch: int = 64, workers: int = 4,
-                     log=print) -> dict[str, np.ndarray]:
-    """Per-material mean embedding (len(materials), d) for each image model."""
+                     per_crop: bool = False, log=print) -> dict[str, np.ndarray]:
+    """Per-material mean embedding (len(materials), d) for each image model (+ ``<model>_crops``)."""
     import torchvision
     from transformers import AutoModel
     dev = device()
@@ -127,5 +129,10 @@ def image_embeddings(dataset_root: Path, materials: list[str], batch: int = 64, 
     for k, v in feats.items():
         v = torch.cat(v).numpy()
         out[k] = np.stack([v[owner == i].mean(axis=0) for i in range(len(materials))])
+        if per_crop:
+            counts = np.bincount(owner, minlength=len(materials))
+            if len(set(counts.tolist())) != 1:
+                raise ValueError(f"unequal crop counts {set(counts.tolist())}")
+            out[f"{k}_crops"] = np.stack([v[owner == i] for i in range(len(materials))])
     out["n_crops"] = np.bincount(owner, minlength=len(materials))
     return out

@@ -65,3 +65,11 @@ Unseen materials (5 folds, 184 materials, test), raw LSD in dB; `results/b4_zhan
 - Both have the same level error (3.30 dB). The level, not the shape, is what both still get wrong.
 - M2 wins clearly on spectral shape, with ~15× fewer parameters.
 - B4 is biased low (−1.45 dB): it predicts weaker vibration than the real one.
+
+## 4. Ideas to improve M2 later (buffer days only, all post hoc)
+
+Decided 2026-12-17: finish Days 5–7 first. Any of these is selected on validation, labelled post hoc,
+reported next to the frozen M2, and must be done **before** the experiment stimuli are generated.
+- Average the M2 and B4 spectra (both miss the level in the same way, but their errors may differ).
+- A level-focused loss term (both models' level error is 3.30 dB, the largest remaining part).
+- Longer audio context (M2's receptive field is about ±70 ms).

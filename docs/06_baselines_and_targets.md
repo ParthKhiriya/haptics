@@ -296,3 +296,16 @@ simple neighbour average. Parth decided to add it before any model exists.
   validation only, and reported next to the frozen M2 result, never instead of it.
 - What the paper can still claim: "a model 15× smaller matches the best published architecture on raw LSD
   and beats it on spectral shape; both beat retrieval." S4 (people) now decides M2 vs B4.
+
+---
+
+## Amendment 2026-12-17 (Day 5): S3 result, and B5 status
+
+- Image models in `docs/10`. Config frozen before the test run; encoder DINOv2-S chosen on validation (D10).
+- **S3 (frozen): audio + image (AI1) − audio only (M2) = −0.125 dB raw, 95 % CI [−0.247, −0.005] → met by the rule.**
+- Report it as **small and fragile**: Wilcoxon p_holm 0.13; better on 92/184 materials; two of five folds worse;
+  shape slightly worse (+0.055 dB, CI excludes 0). The gain is in level, from a few materials where the audio fails badly.
+- Image only (I1) 5.71 dB: beats B1 6.82 and image retrieval B2-I 7.91 (exploratory).
+- **B5 (Cai 2021):** the public code cannot run on our protocol as written. It is conditioned on a classifier of their 9 seen
+  materials, and its spectrogram settings and waveform path are missing (docs/10 §5). Decision pending (Parth):
+  a time-boxed re-implementation, or drop it with this reason.

@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import sys
 import time
 from datetime import datetime
@@ -26,7 +25,7 @@ from datetime import datetime
 import numpy as np
 import yaml
 
-from haptics.config import REPO_ROOT, load_config
+from haptics.config import REPO_ROOT, git_hash, load_config, parse_sets
 from haptics.context import load_context
 from haptics.data.splits import load_split
 from haptics.evaluation import compare, read_rows, run_split, summarize_rows, write_rows
@@ -50,22 +49,6 @@ def build(variants, cnn_params: dict):
         name = LONG_NAME[v]
         out.append(RidgeAudio(name) if kind == "ridge" else AudioCNN(name, CNNConfig(**{**cnn_params, **over})))
     return out
-
-
-def parse_sets(items):
-    out = {}
-    for it in items or []:
-        k, v = it.split("=", 1)
-        out[k] = yaml.safe_load(v)
-    return out
-
-
-def git_hash() -> str:
-    try:
-        return subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=REPO_ROOT, capture_output=True,
-                              text=True, timeout=10).stdout.strip()
-    except Exception:
-        return "unknown"
 
 
 def tune(cfg, ctx, args):
