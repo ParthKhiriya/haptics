@@ -144,6 +144,8 @@ ambitious one that is not finished.
        Fusion vs prior work (docs/06 §3): AI1 beats B4 (4.21 vs 4.43, p_holm 0.015) and B5 (p_holm 1e-19), shape too.
      - Objective status: S1 not met, S2 met, S3 met (fragile). All tests pass.
    - 2026-12-18: plain-language results explainer for the team: `docs/12_results_explained.md`.
+   - 2026-12-18: full conceptual explainer of all coding work (metrics, every step, why, outcomes, ~54 likely panel
+     questions with answers): `docs/14_implementation_explained.md`. Keep it updated as steps complete.
    - **Post-hoc improvement round (2026-12-18, done): `docs/13_post_hoc_improvements.md`, `results/post_hoc/`.**
      Rules fixed before trials: select on validation only, ≥ 0.05 dB bar, one test run, S1 stays not met.
      - P1 width 64: val 4.01 vs 4.00 → not adopted (size is not the limit).
