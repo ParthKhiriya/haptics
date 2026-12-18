@@ -17,6 +17,9 @@ python scripts/s1_report.py               # 8. S1 / S2 report: main model vs B0-
 python scripts/compute_embeddings.py --only crops   # 9a. per-crop image embeddings (~7 min, GPU)
 python scripts/run_image_models.py tune   # 9b. image / audio + image models, validation only
 python scripts/run_image_models.py final  # 9c. frozen config, both splits, S3 ablation -> results/image_models/
+python scripts/run_b5_cai.py check        # 10a. B5 Cai 2021 re-implementation, fold-0 validation (learning curve)
+python scripts/run_b5_cai.py final        # 10b. both splits, 6,000 iterations (~5 h, GPU) -> results/b5_cai/
+python scripts/main_table.py              # 11. the paper's main table + fusion vs prior work -> results/main_table.*
 python -m pytest                     # unit tests + data tests
 ```
 
@@ -44,6 +47,7 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `models/zhan.py` | B4: Zhan et al. 2024 Residual U-Net (Table I), LMS features, inverse mel + Griffin-Lim (docs/09). |
 | `models/audio_net.py` | Our CNN: log-mel in, a vibration spectrum per 10 ms frame out; power-mean pooling. |
 | `models/audio_methods.py` | M0 ridge, M1/M1b/M2 CNN variants (D6 ablation), training with early stopping, seed ensembles. Hooks `_make_net` / `_net_out` let the image models reuse the trainer. |
+| `models/cai.py` | B5: Cai et al. 2021 residue-fusion GAN (generator, critic, WGAN-GP + VGG + feature matching), log-STFT + Griffin-Lim (docs/11). |
 | `models/image_methods.py` | I1 image only and AI1 audio + image (M2 + image branch at the output head), frozen DINOv2-S crops, random crop per step (docs/10). |
 | `evaluation.py` | Shared harness: fits each method per fold, scores val + test distinct recordings, frozen aggregation, Wilcoxon + Holm comparisons. |
 
@@ -60,6 +64,8 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `configs/image_model.yaml` | frozen image-branch settings (with the tuning trials in comments) |
 | `results/image_models/` | per-recording scores, `summary.md` (modality table, S3), `tuning_log.jsonl` |
 | `results/b4_zhan/` | B4 per-recording scores, training losses |
+| `results/b5_cai/` | B5 per-recording scores, `summary.json` (incl. validation curve per fold), `check.json` (fold-0 check), `final_log.txt` |
+| `results/main_table.{md,json}` | the paper's main table (unseen test) and fusion vs B4 / B5 |
 | `results/s1_audio.{md,json}` | the S1 / S2 decision table for the audio task |
 | `results/audio_models/` | per-recording scores, `summary.md`, `tuning_log.jsonl` (every validation trial) |
 | `results/baselines/` | per-recording scores per split, `summary.json`, `summary.md` (the baseline table) |

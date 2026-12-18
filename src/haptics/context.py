@@ -27,7 +27,7 @@ def cached(path: Path, compute):
 IMAGE_MODELS = ("dinov2s", "resnet50")
 
 
-def load_context(cfg, zhan: bool = False, images: bool = False) -> Context:
+def load_context(cfg, zhan: bool = False, images: bool = False, cai: bool = False) -> Context:
     data = load_cache(cfg.cache_file)
     table = read_recordings_table(cfg.recordings_csv)
     assert (table["rec_id"] == data.rec_id).all(), "metadata table and cache are out of sync"
@@ -48,4 +48,11 @@ def load_context(cfg, zhan: bool = False, images: bool = False) -> Context:
         for k in IMAGE_MODELS:
             ctx.features[f"image_{k}"] = np.load(emb / f"image_{k}.npy")           # material mean, per recording
             ctx.crops[k] = np.load(emb / "crops" / f"image_{k}.npy")                # float16 (184, 350, d)
+    if cai:         # B5 inputs (models/cai.py); needs images=True for crop_row
+        from haptics.models.cai import gray_crops, vibration_logstft
+        mats = list(np.load(cfg.cache_dir / "embeddings" / "materials" / "materials.npy"))
+        ctx.features["cai_vib_logstft"] = cached(feat / "cai_vib_logstft.npy", lambda: vibration_logstft(data.accel))
+        path = feat / "cai_gray128.npy"
+        cached(path, lambda: gray_crops(cfg.dataset_184_root, mats))
+        ctx.features["cai_gray128"] = np.load(path)                                    # ~1 GB in RAM
     return ctx

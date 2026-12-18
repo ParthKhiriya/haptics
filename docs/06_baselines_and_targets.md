@@ -307,5 +307,39 @@ simple neighbour average. Parth decided to add it before any model exists.
   shape slightly worse (+0.055 dB, CI excludes 0). The gain is in level, from a few materials where the audio fails badly.
 - Image only (I1) 5.71 dB: beats B1 6.82 and image retrieval B2-I 7.91 (exploratory).
 - **B5 (Cai 2021):** the public code cannot run on our protocol as written. It is conditioned on a classifier of their 9 seen
-  materials, and its spectrogram settings and waveform path are missing (docs/10 §5). Decision pending (Parth):
-  a time-boxed re-implementation, or drop it with this reason.
+  materials, and its spectrogram settings and waveform path are missing (docs/10 §5). Parth decided (2026-12-17) to
+  re-implement it, documented in docs/11 like B4.
+
+---
+
+## Amendment 2026-12-18 (Day 5b): B5 result, and the §4 table filled
+
+- **B5** (Cai 2021 re-implementation, `docs/11`): budget fixed at 6,000 iterations after the fold-0 check, before the final run.
+  Unseen test: **6.13 dB raw, 3.07 shape**, level biased 2.4 dB low.
+  - Beats B1 on raw (p = 0.002) but not on shape (p = 0.13); exploratory.
+  - Our image-only model I1 beats it: 5.71 vs 6.13, p = 0.002 (exploratory).
+- **§3 "does fusion beat the best single-modality prior work?"** (AI1, Wilcoxon, Holm over the two):
+  - vs B4: 4.21 vs 4.43, **p_holm = 0.015**;
+  - vs B5: 4.21 vs 6.13, **p_holm = 1e-19**;
+  - shape too (p_holm ≤ 1.4e-4).
+  - **Yes**, but small against B4 (r = −0.21).
+- **§4 table, filled** (`results/main_table.md`, unseen test, raw / shape / closed gap). References were recomputed per fold on Day 1,
+  so floor and ceiling differ from the Step 2 numbers above.
+
+  | Method | LSD raw | LSD shape | Closed gap |
+  |---|---|---|---|
+  | Floor (other material) | 9.28 | 4.06 | 0 % |
+  | B0 rule-based | 23.38 | 15.99 | −266 % |
+  | B1 global mean | 6.82 | 3.03 | 46 % |
+  | B2-A / B2-I / B2-AI retrieval | 6.06 / 7.91 / 6.32 | 3.53 / 3.89 / 3.66 | 61 / 26 / 56 % |
+  | B3 neighbour average (audio) | 4.95 | 2.94 | 82 % |
+  | B4 Zhan (re-impl.) | 4.43 | 2.92 | 92 % |
+  | B5 Cai (re-impl.) | 6.13 | 3.07 | 60 % |
+  | **Ours: audio (M2)** | 4.34 | 2.73 | 93 % |
+  | **Ours: image (I1)** | 5.71 | 3.01 | 67 % |
+  | **Ours: audio + image (AI1)** | 4.21 | 2.79 | 96 % |
+  | Oracle material mean (post hoc) | 3.72 | 2.45 | — |
+  | Ceiling (same material, other recording) | 3.99 | 2.60 | 100 % |
+
+- Status of the objective targets: S1 not met (M2 vs B4 n.s.); S2 met; S3 met by the frozen rule, fragile.
+  S4/S5 (people) are next.

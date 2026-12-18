@@ -39,6 +39,7 @@ torchvision = { index = "pytorch-cu121" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]   # tests share helpers via `from tests.test_audio_models import ...`
 markers = ["data: needs the LMT-184 cache and metadata"]
 
 [build-system]

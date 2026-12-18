@@ -134,7 +134,17 @@ ambitious one that is not finished.
      - Unseen test: image only I1 5.71 (beats B1 6.82, B2-I 7.91); **AI1 4.21 vs M2 4.34: S3 met by the frozen CI rule**
        (−0.125, CI [−0.247, −0.005]), but fragile: Wilcoxon n.s., 92/184 materials better, shape slightly worse.
        The image fixes level on a few badly failed materials (tar, iroko, rosewood, float glass).
-     - B5 (Cai 2021): the public code is tied to 9 seen classes and lacks its spectrogram settings; re-implementation decision pending.
+     - **B5 (Cai 2021), done 2026-12-18:** re-implemented (the public code is tied to 9 seen classes), `docs/11_b5_cai.md`,
+       `src/haptics/models/cai.py`, `results/b5_cai/`. Adaptations: 128 × 128 log-STFT, DINOv2-S patch-token condition,
+       Griffin-Lim, checkpoint on validation, 8-crop average. Budget 6,000 iterations (fixed from the fold-0 check).
+       - Unseen test: **B5 6.13 raw, 3.07 shape**, 2.4 dB too quiet. Beats B1 on raw only; validation flat after 1–2k
+         iterations → it memorises, does not transfer. Our image-only I1 beats it (5.71, p = 0.002, exploratory).
+       - Seen split: B5 4.93 (I1 5.19, B2-I 3.96, AI1 3.49).
+     - **Main table** `results/main_table.md` (`scripts/main_table.py`); filled in the docs/06 Day 5b amendment.
+       Fusion vs prior work (docs/06 §3): AI1 beats B4 (4.21 vs 4.43, p_holm 0.015) and B5 (p_holm 1e-19), shape too.
+     - Objective status: S1 not met, S2 met, S3 met (fragile). All tests pass.
+   - **Next:** the experiment software (actuator EQ, calibration, rating UI, out-of-fold stimuli), then the buffer
+     (M2 improvement ideas, docs/09 §4, before the stimuli are generated; 3 seeds for the final model).
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 

@@ -1,0 +1,23 @@
+   Building haptics @ file:///D:/Python%20Projects/haptics
+      Built haptics @ file:///D:/Python%20Projects/haptics
+Uninstalled 1 package in 11ms
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 1 package in 14ms
+    fit: 575 training recordings, 2350 s (392 ms/iter); val by iteration: [(1000, 6.8387), (2000, 6.0742), (3000, 6.495), (4000, 6.4976), (5000, 6.3758), (6000, 6.407)]
+  unseen_material_5fold fold 0: 575 training recordings, 1 methods
+    fit: 554 training recordings, 3260 s (543 ms/iter); val by iteration: [(1000, 6.5302), (2000, 6.5572), (3000, 6.8468), (4000, 6.4793), (5000, 6.6768), (6000, 6.6956)]
+  unseen_material_5fold fold 1: 554 training recordings, 1 methods
+    fit: 570 training recordings, 2622 s (437 ms/iter); val by iteration: [(1000, 6.7656), (2000, 6.4102), (3000, 6.4873), (4000, 7.3081), (5000, 6.6163), (6000, 6.0085)]
+  unseen_material_5fold fold 2: 570 training recordings, 1 methods
+    fit: 568 training recordings, 5356 s (893 ms/iter); val by iteration: [(1000, 6.7959), (2000, 6.0592), (3000, 6.4998), (4000, 6.1601), (5000, 6.363), (6000, 6.6519)]
+  unseen_material_5fold fold 3: 568 training recordings, 1 methods
+    fit: 572 training recordings, 2625 s (438 ms/iter); val by iteration: [(1000, 6.9814), (2000, 6.6346), (3000, 6.0327), (4000, 5.772), (5000, 6.2815), (6000, 5.9946)]
+  unseen_material_5fold fold 4: 572 training recordings, 1 methods
+unseen_material_5fold val: raw 6.06 (median 5.31; spectrum 6.07), shape 3.06, level err 5.30 / bias -2.30 dB
+unseen_material_5fold test: raw 6.13 (median 5.49; spectrum 6.14), shape 3.07, level err 5.57 / bias -2.40 dB
+  seen split: fixed budget 4000 iterations (median best of the unseen folds)
+    fit: 733 training recordings, 2519 s (630 ms/iter); val by iteration: [(1000, None), (2000, None), (3000, None), (4000, None)]
+  seen_material_heldout_piece fold 0: 733 training recordings, 1 methods
+seen_material_heldout_piece test: raw 4.93 (median 4.40; spectrum 5.00), shape 3.00, level err 3.81 / bias -0.16 dB
