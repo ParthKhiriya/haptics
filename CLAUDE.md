@@ -143,8 +143,19 @@ ambitious one that is not finished.
      - **Main table** `results/main_table.md` (`scripts/main_table.py`); filled in the docs/06 Day 5b amendment.
        Fusion vs prior work (docs/06 §3): AI1 beats B4 (4.21 vs 4.43, p_holm 0.015) and B5 (p_holm 1e-19), shape too.
      - Objective status: S1 not met, S2 met, S3 met (fragile). All tests pass.
-   - **Next:** the experiment software (actuator EQ, calibration, rating UI, out-of-fold stimuli), then the buffer
-     (M2 improvement ideas, docs/09 §4, before the stimuli are generated; 3 seeds for the final model).
+   - 2026-12-18: plain-language results explainer for the team: `docs/12_results_explained.md`.
+   - **Post-hoc improvement round (2026-12-18, done): `docs/13_post_hoc_improvements.md`, `results/post_hoc/`.**
+     Rules fixed before trials: select on validation only, ≥ 0.05 dB bar, one test run, S1 stays not met.
+     - P1 width 64: val 4.01 vs 4.00 → not adopted (size is not the limit).
+     - P2 M2 + B4 average: val 3.96 → not adopted (both fail on the same materials, r = 0.76).
+     - P3+P4 whole-clip level offset (`global_level`): val 3.89 → adopted, but **test 4.32 vs M2 4.34 (p 0.77), shape
+       worse (p 0.006)**: validation optimism. AI1GL 4.16 vs AI1 4.21 n.s.; the image gain replicates (CI [−0.28, −0.06]).
+     - Recommendation: frozen M2 / AI1 for the stimuli (awaiting Parth's decision).
+     - P5 time-varying strength: real sliding fluctuates ~2× more than our shaped noise; the sound envelope predicts part
+       of it (r 0.34 vs control 0). LSD cannot judge it → pilot on the actuator or an extra experiment condition
+       (Parth + supervisor). Code: `src/haptics/temporal.py`, `analysis/step3_posthoc/`.
+   - **Next:** the experiment software (actuator EQ, calibration, rating UI, out-of-fold stimuli). Needs the actuator
+     details from Parth (model and datasheet, amplifier / sound card, accelerometer or DAQ, contact setup, headphones).
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 

@@ -1,0 +1,7 @@
+  unseen_material_5fold fold 0: 575 training recordings, 1 methods
+  unseen_material_5fold fold 1: 554 training recordings, 1 methods
+  unseen_material_5fold fold 2: 570 training recordings, 1 methods
+  unseen_material_5fold fold 3: 568 training recordings, 1 methods
+  unseen_material_5fold fold 4: 572 training recordings, 1 methods
+M2-cnn-segments-paired     val raw 3.886 (spectrum 3.741) shape 2.708  epochs [54, 15, 15, 75, 40, 69, 40, 60, 56, 40, 79, 90, 48, 64, 55, 47, 19, 8, 13, 24, 43, 61, 22, 33, 21]  alphas None
+(501 s) params: {'width': 32, 'dropout': 0.3, 'lr': 0.002, 'weight_decay': 0.01, 'batch': 64, 'max_epochs': 300, 'patience': 30, 'freq_mask': 6, 'time_mask': 10, 'n_ensemble': 5, 'global_level': True}

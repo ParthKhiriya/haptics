@@ -37,6 +37,14 @@ def test_fusion_audio_path_is_m2s_network():
     assert not torch.allclose(f(x, z), f.audio(x))
 
 
+def test_fusion_global_level_option_reaches_the_audio_net():
+    """Post hoc (docs/13): the option builds a zero-initialised level layer; off by default (frozen AI1)."""
+    prior = torch.linspace(-60, -30, 84)
+    assert FusionNet(5, 4, 8, 0.3, prior).audio.level is None
+    f = FusionNet(5, 4, 8, 0.3, prior, global_level=True).eval()
+    assert f.audio.level is not None and torch.count_nonzero(f.audio.level.weight) == 0
+
+
 def test_image_net_is_constant_in_time_and_starts_at_the_prior():
     prior = torch.linspace(-60, -30, 84)
     net = ImageNet(img_dim=5, proj=4, dropout=0.0, prior_db=prior).eval()

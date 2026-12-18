@@ -104,3 +104,14 @@ def test_ensemble_averages_its_networks_in_db():
     assert len(m.nets) == 2 and len(m.best_epochs) == 2
     f = [m._frames(ctx, val, [n]) for n in m.nets]
     assert np.allclose(m.predict_frames(ctx, val), (f[0] + f[1]) / 2, atol=1e-5)
+
+
+def test_global_level_starts_at_zero_and_keeps_the_frozen_net():
+    torch.manual_seed(0)
+    plain = AudioNet(width=8, prior_db=torch.full((84,), -30.0))
+    torch.manual_seed(0)
+    glob = AudioNet(width=8, prior_db=torch.full((84,), -30.0), global_level=True)
+    plain.eval(), glob.eval()
+    x = torch.randn(2, 64, 101)
+    torch.testing.assert_close(plain(x), glob(x))          # same init for shared layers, zero offset
+    assert sum(p.numel() for p in glob.level.parameters()) == 4 * 8 + 1

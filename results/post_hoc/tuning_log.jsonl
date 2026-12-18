@@ -1,0 +1,3 @@
+{"time": "2026-12-18T17:07:09", "git": "a2077bb", "candidate": "p2", "method": "M2-cnn-segments-paired", "val_lsd_raw": 3.9956196494864447, "val_lsd_shape": 2.7177094440465823, "val_lsd_raw_spec": 3.856267485141912, "val_level_err": 2.8006127268258982}
+{"time": "2026-12-18T17:07:09", "git": "a2077bb", "candidate": "p2", "method": "B4-zhan", "val_lsd_raw": 4.320503624369869, "val_lsd_shape": 2.8894148541031472, "val_lsd_raw_spec": 4.205510376956073, "val_level_err": 3.050839547731729}
+{"time": "2026-12-18T17:07:09", "git": "a2077bb", "candidate": "p2", "method": "P2-avg-M2+B4", "val_lsd_raw": 3.9643137228880616, "val_lsd_shape": 2.6898661245599347, "val_lsd_raw_spec": 3.8309427681668167, "val_level_err": 2.869359832074002}

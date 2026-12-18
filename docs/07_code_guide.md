@@ -20,6 +20,13 @@ python scripts/run_image_models.py final  # 9c. frozen config, both splits, S3 a
 python scripts/run_b5_cai.py check        # 10a. B5 Cai 2021 re-implementation, fold-0 validation (learning curve)
 python scripts/run_b5_cai.py final        # 10b. both splits, 6,000 iterations (~5 h, GPU) -> results/b5_cai/
 python scripts/main_table.py              # 11. the paper's main table + fusion vs prior work -> results/main_table.*
+# post hoc (docs/13), validation only unless noted:
+python scripts/run_audio_models.py tune --variants M3 --set width=64          # 12a. P1 (not adopted)
+python scripts/run_post_hoc.py p2                                             # 12b. P2 M2 + B4 average (~2 h, not adopted)
+python scripts/run_audio_models.py tune --variants M3 --set global_level=true # 12c. P3+P4 (adopted)
+python scripts/run_post_hoc.py final      # 12d. adopted candidate on test, run ONCE (M2GL + AI1GL) -> results/post_hoc/
+python analysis/step3_posthoc/envelope_check.py        # 12e. P5: vibration vs sound envelope on aligned clips
+python analysis/step3_posthoc/envelope_modulation.py   # 12f. P5: sound-envelope modulation, envelope metrics
 python -m pytest                     # unit tests + data tests
 ```
 
@@ -45,10 +52,12 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `embeddings.py` | Frozen pretrained embeddings: AST (audio, per recording), DINOv2-S and ResNet-50 (image, mean over a material's 350 crops). |
 | `context.py` | Loads cache, metadata, real spectra and cached input features into one `Context` (used by all run scripts); `images=True` adds the image embeddings (material mean and per crop). |
 | `models/zhan.py` | B4: Zhan et al. 2024 Residual U-Net (Table I), LMS features, inverse mel + Griffin-Lim (docs/09). |
-| `models/audio_net.py` | Our CNN: log-mel in, a vibration spectrum per 10 ms frame out; power-mean pooling. |
+| `models/audio_net.py` | Our CNN: log-mel in, a vibration spectrum per 10 ms frame out; power-mean pooling. Option `global_level` (post hoc P3+P4): one zero-initialised dB offset per clip from the time-averaged features. |
 | `models/audio_methods.py` | M0 ridge, M1/M1b/M2 CNN variants (D6 ablation), training with early stopping, seed ensembles. Hooks `_make_net` / `_net_out` let the image models reuse the trainer. |
 | `models/cai.py` | B5: Cai et al. 2021 residue-fusion GAN (generator, critic, WGAN-GP + VGG + feature matching), log-STFT + Griffin-Lim (docs/11). |
 | `models/image_methods.py` | I1 image only and AI1 audio + image (M2 + image branch at the output head), frozen DINOv2-S crops, random crop per step (docs/10). |
+| `models/ensemble.py` | `SpectralAverage`: mean of several methods' predicted log spectra (post hoc P2). |
+| `temporal.py` | Frame envelopes (30 ms / 10 ms), sound ↔ vibration overlap per lag, beta fit, sound-envelope modulation of a waveform (post hoc P5). |
 | `evaluation.py` | Shared harness: fits each method per fold, scores val + test distinct recordings, frozen aggregation, Wilcoxon + Holm comparisons. |
 
 ## Committed outputs
@@ -68,6 +77,7 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `results/main_table.{md,json}` | the paper's main table (unseen test) and fusion vs B4 / B5 |
 | `results/s1_audio.{md,json}` | the S1 / S2 decision table for the audio task |
 | `results/audio_models/` | per-recording scores, `summary.md`, `tuning_log.jsonl` (every validation trial) |
+| `results/post_hoc/` | P2 / P3+P4 logs, `tuning_log.jsonl`, the one test run `final_summary.{md,json}` + per-recording CSVs (docs/13) |
 | `results/baselines/` | per-recording scores per split, `summary.json`, `summary.md` (the baseline table) |
 
 `cache/` (signals, features, B0 conversions, embeddings) is git-ignored: anyone with the dataset can rebuild it.

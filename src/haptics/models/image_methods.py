@@ -64,9 +64,11 @@ class ImageBranch(nn.Module):
 class FusionNet(nn.Module):
     """M2's AudioNet + an image branch added at the (linear) output head."""
 
-    def __init__(self, img_dim: int, proj: int, width: int, dropout: float, prior_db: torch.Tensor):
+    def __init__(self, img_dim: int, proj: int, width: int, dropout: float, prior_db: torch.Tensor,
+                 global_level: bool = False):
         super().__init__()
-        self.audio = AudioNet(width=width, dropout=dropout, prior_db=prior_db)     # built first: same init as M2
+        # built first: same init as M2 (global_level, post hoc docs/13, off for the frozen AI1)
+        self.audio = AudioNet(width=width, dropout=dropout, prior_db=prior_db, global_level=global_level)
         self.image = ImageBranch(img_dim, proj, dropout)
 
     def forward(self, x: torch.Tensor, z: torch.Tensor | None, keep: torch.Tensor | None = None) -> torch.Tensor:
@@ -116,7 +118,7 @@ class ImageCNN(AudioCNN):
     def _make_net(self, prior: torch.Tensor) -> nn.Module:
         d = self._crops.shape[-1]
         if self.icfg.use_audio:
-            return FusionNet(d, self.icfg.proj, self.cfg.width, self.cfg.dropout, prior)
+            return FusionNet(d, self.icfg.proj, self.cfg.width, self.cfg.dropout, prior, self.cfg.global_level)
         return ImageNet(d, self.icfg.proj, self.cfg.dropout, prior)
 
     def _net_out(self, net, x, rec_idx, rng):

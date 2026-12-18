@@ -17,6 +17,10 @@ estimate of the generated vibration measures.
 Layout: 4 x [Conv2d 3x3, BatchNorm, GELU, max-pool 2 along mel only] (64 -> 4 mel rows, time kept),
 then 2 dilated Conv1d layers over time with dropout, then a 1x1 head. The head bias starts at the
 training mean spectrum, so an untrained network outputs B1 and training learns the deviation.
+
+Optional ``global_level`` (post hoc candidate P3/P4, docs/13): a linear layer on the time-averaged temporal
+features gives one dB offset per clip, added to every frame. It sees the whole clip, whereas each frame sees
+about +-70 ms. Initialised to zero, so the untrained network is unchanged; off by default (M2 does not use it).
 """
 from __future__ import annotations
 
@@ -44,7 +48,7 @@ def pool_db(frames_db: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
 
 class AudioNet(nn.Module):
     def __init__(self, n_mels: int = 64, n_out: int = 84, width: int = 16, dropout: float = 0.3,
-                 prior_db: torch.Tensor | None = None):
+                 prior_db: torch.Tensor | None = None, global_level: bool = False):
         super().__init__()
         c = width
         chans = [1, c, c, 2 * c, 2 * c]
@@ -63,9 +67,18 @@ class AudioNet(nn.Module):
         nn.init.normal_(self.head.weight, std=1e-3)
         with torch.no_grad():
             self.head.bias.copy_(prior_db if prior_db is not None else torch.zeros(n_out))
+        self.level = None
+        if global_level:
+            self.level = nn.Linear(h, 1)
+            nn.init.zeros_(self.level.weight)
+            nn.init.zeros_(self.level.bias)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         """x: (B, n_mels, T) -> (B, n_out, T) frame-wise log-PSD in dB."""
         z = self.conv2d(x.unsqueeze(1))                            # (B, 2c, n_mels/16, T)
         z = z.flatten(1, 2)                                        # (B, 2c * rows, T)
-        return self.head(self.temporal(z))
+        z = self.temporal(z)
+        out = self.head(z)
+        if self.level is not None:
+            out = out + self.level(z.mean(dim=-1))[:, :, None]
+        return out

@@ -164,6 +164,7 @@ class CNNConfig:
     freq_mask: int = 6              # max masked mel bands
     time_mask: int = 10             # max masked frames
     n_ensemble: int = 1             # networks per fold (different seeds), outputs averaged in dB
+    global_level: bool = False      # post hoc P3/P4 (docs/13): whole-clip dB offset; off for the frozen M2
 
 
 class AudioCNN:
@@ -282,7 +283,8 @@ class AudioCNN:
         self._samples = samples
 
     def _make_net(self, prior: torch.Tensor) -> torch.nn.Module:
-        return AudioNet(width=self.cfg.width, dropout=self.cfg.dropout, prior_db=prior)
+        return AudioNet(width=self.cfg.width, dropout=self.cfg.dropout, prior_db=prior,
+                        global_level=self.cfg.global_level)
 
     def _net_out(self, net, x: torch.Tensor, rec_idx: np.ndarray, rng: np.random.Generator | None) -> torch.Tensor:
         """Frame-wise output (B, 84, T) for log-mel input x of recordings rec_idx; rng is None at inference."""
