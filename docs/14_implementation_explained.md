@@ -991,18 +991,20 @@ sound card, accelerometer or DAQ for calibration, how participants touch it, mas
 
 # Part D — Questions the supervisor or panel may ask, with answers
 
+**⭐ Marked for revision (Parth, 2026-12-20):** Q1, Q2, Q5, Q7, Q8, Q9, Q16, Q17, Q22, Q23, Q37, Q45, Q52, Q53.
+
 The answers are written so you can say them in your own words. Numbers are from the unseen-material test unless stated.
 
 ## D1. The problem and the formulation
 
-**Q1. Why do you predict a spectrum instead of the actual vibration waveform?**
+**⭐ Q1. Why do you predict a spectrum instead of the actual vibration waveform?**
 Because the sound and vibration are not sample-synchronised, and even after alignment the coupling is weak (median
 coherence 0.28). A waveform loss on unaligned targets drives the model to output the average waveform, close to zero;
 the old code here showed exactly that (PCC ≈ 0.23). The spectrum does not depend on time shifts, and it is what
 vibrotactile receptors respond to (energy per frequency band), not the phase of a random texture. We then play the
 spectrum as shaped noise, the standard way of rendering textures (Culbertson et al. 2014).
 
-**Q2. Then is your output not just random noise? How is that a "generated vibration"?**
+**⭐ Q2. Then is your output not just random noise? How is that a "generated vibration"?**
 It is random noise whose spectrum, and therefore whose perceived roughness, frequency content and strength, is
 predicted from the sound. Real sliding vibrations are themselves noise-like; two real strokes on the same material
 never have the same waveform either. What is lost is the slow rise and fall of strength over time; we measured this
@@ -1020,12 +1022,16 @@ coupling at any lag), and it is the database default. LMT-184: it has audio, vib
 set, the most materials, and pairing below the material level. LMT-108's official split leaks (test files are cut out
 of train files) and its sound and vibration can only be paired by material.
 
-**Q5. Why not a generative model (GAN, VAE, diffusion), since the task is "generation"?**
+**⭐ Q5. Why not a generative model (GAN, VAE, diffusion), since the task is "generation"?**
 With about 125 training materials per fold, a generative model has very little to learn the distribution from, needs
 long training and careful tuning, and on our 6 GB GPU would take days. The Cai 2021 GAN, which we re-implemented,
 illustrates the risk: it memorises its training materials and barely beats the global mean on new ones. A deterministic
 regressor predicts the expected spectrum, and the shaped noise already provides natural randomness at playback.
 A generative model remains a possible extension.
+Note: of the two prior works, **only Cai is a GAN**. Zhan uses the CycleGAN *generator architecture* but trains it with a
+plain L2 loss and no discriminator, so it is a regressor like ours (16.7 M parameters vs our 1.1 M). Also, a GAN outputs
+one realistic sample rather than the average; under a squared-error metric like LSD a sample scores worse than the mean
+(as retrieval does), so LSD could not show a GAN's benefit; only the perceptual test could.
 
 ## D2. Data, deduplication and splits
 
@@ -1035,16 +1041,16 @@ sign flips) and overlapping windows (shared samples) were detected and handled: 
 held out, and in the seen split only pieces that share no vibration and no sound samples are separated. Unit tests check
 that no material, copy or shared piece crosses a split. All choices were made on validation materials, never on test.
 
-**Q7. Why 5-fold cross-validation and not a fixed train/test split?**
+**⭐ Q7. Why 5-fold cross-validation and not a fixed train/test split?**
 A single test set of about 37 materials would make the result depend on which 37 were picked. Five folds test all
 184 materials, each by a model that never saw it. Leave-one-material-out would cost 37 times more compute for every
 method (including the slow re-implementations) for little extra precision.
 
-**Q8. Why a separate validation set? Why not tune on the test folds?**
+**⭐ Q8. Why a separate validation set? Why not tune on the test folds?**
 Choosing settings is learning from data. If test materials were used, the reported test error would be optimistic.
 Validation materials are also unseen materials, so they simulate the test situation.
 
-**Q9. What is the seen-material split, and why only 53 materials?**
+**⭐ Q9. What is the seen-material split, and why only 53 materials?**
 It asks how well we do on a known material, using a different recording of it. Because many instances overlap (windows
 of one recording), a fair version needs pieces that share no samples. Only 53 materials have two or more such pieces.
 It is a secondary, in-distribution reference, not the main result.
@@ -1082,12 +1088,12 @@ Not necessarily, and we say so. LSD only compares average spectra; it ignores ho
 That is why the human experiment is the main result, and why S4 is a perceptual target. We have no validated mapping
 from LSD to perceived similarity; the experiment will provide evidence on that.
 
-**Q16. Why average per material before averaging over materials?**
+**⭐ Q16. Why average per material before averaging over materials?**
 The question is about materials, and materials have 3–5 distinct recordings. Without per-material averaging, materials
 with more recordings would count more. Recordings of one material are not independent, so the material is the unit for
 statistics.
 
-**Q17. Why does every method have to output a waveform for scoring?**
+**⭐ Q17. Why does every method have to output a waveform for scoring?**
 Because the waveform is what is played. Scoring after the waveform step catches any damage done by turning an internal
 representation into a signal (for example Griffin-Lim in B4 and B5). It makes the comparison fair across methods with
 different internal outputs.
@@ -1115,12 +1121,12 @@ is better. M2 vs B3 has r = −0.49 (large); M2 vs B4 r = −0.15 (small).
 
 ## D5. Baselines and prior work
 
-**Q22. Why didn't you just compare with the numbers in Zhan's and Cai's papers?**
+**⭐ Q22. Why didn't you just compare with the numbers in Zhan's and Cai's papers?**
 Different datasets (LMT-69 and LMT-108 with 9 materials), leaky random splits, and different metrics (SSIM, FID,
 classifier accuracy). Their numbers are not comparable with ours. The accepted practice is to re-run their method on our
 data, split and metric.
 
-**Q23. Is your re-implementation of Zhan faithful? Maybe you handicapped it.**
+**⭐ Q23. Is your re-implementation of Zhan faithful? Maybe you handicapped it.**
 We kept the architecture, loss, optimiser, schedule and synthesis from their Tables I–II. Changes were forced by our
 1 s, 3 kHz data (clip length, spectrogram size), and where the paper was ambiguous we chose the reading most favourable to
 B4 (dataset-level scaling that keeps level). A real vibration passes through its representation and Griffin-Lim with
@@ -1187,7 +1193,7 @@ Early stopping picks the epoch that fits the validation materials best, so valid
 regression, which has no early stopping, has no such gap (4.58 vs 4.59). This is also why the post-hoc candidate that
 looked better on validation did not improve on test.
 
-**Q37. What is the main remaining error?**
+**⭐ Q37. What is the main remaining error?**
 The overall level of the vibration of a new material: level error 3.30 dB for both M2 and B4. The spectral shape is
 close to the ceiling (2.73 vs 2.60). Sound loudness depends on things that are not vibration (microphone distance,
 speed, pressure), so it predicts vibration level only partly (r = 0.42 across materials).
@@ -1228,7 +1234,7 @@ It was meant to stop the network from ignoring the audio. On validation, zero dr
 Anything designed after seeing test results. It risks fitting the test set by trial and error. We label it, select it on
 validation only, test it once, and report it next to the frozen results, never instead of them. S1 stays not met.
 
-**Q45. Why not make the model bigger, like Zhan's?**
+**⭐ Q45. Why not make the model bigger, like Zhan's?**
 We tested it: four times wider gave no gain (4.01 vs 4.00 on validation). With ridge regression already at 4.59 and
 Zhan's 16.7 M network no better than ours, the limit is the amount of data, not model capacity.
 
@@ -1264,14 +1270,14 @@ stricter protocol. We tie it on raw LSD, beat it clearly on spectral shape, with
 beat every simple baseline by a wide margin. Audio + image beats both prior-work methods. The human experiment decides
 between our model and Zhan's.
 
-**Q52. What is new in this work compared with prior papers?**
+**⭐ Q52. What is new in this work compared with prior papers?**
 (1) The first audio + image → vibration result on unseen materials, with a modality ablation. (2) A stricter protocol
 than prior work: 184 materials instead of 9, unseen-material cross-validation, leak checks, prior work re-run on the same
 split, targets frozen in advance. (3) Data-quality findings on LMT-184 and LMT-108 (overlapping and sign-flipped
 instances, a per-instance audio lag that is a cutting error, a leaking official 108 split). (4) Evidence that a small
 model matches a large published one, and that data, not size, is the limit.
 
-**Q53. What are the limitations?**
+**⭐ Q53. What are the limitations?**
 One dataset; bare-finger sliding only; 1 s clips; free-hand recordings with uncontrolled speed and force; LSD ignores
 temporal structure; stationary shaped noise lacks real fluctuation (P5); the image is per material, not per recording;
 passive touch in the experiment differs from the active stroke of the recording.

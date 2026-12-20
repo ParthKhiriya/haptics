@@ -1,0 +1,5 @@
+B1: fold-0 test raw LSD (recording mean) 7.54
+B3: fold-0 test raw LSD (recording mean) 5.09
+M2: fold-0 test raw LSD (recording mean) 4.17
+B4: fold-0 test raw LSD (recording mean) 4.49
+wrote D:\Python Projects\haptics\analysis\step3_figures\out\fold0_spectra.npz

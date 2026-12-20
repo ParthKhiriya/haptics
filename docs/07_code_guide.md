@@ -27,6 +27,8 @@ python scripts/run_audio_models.py tune --variants M3 --set global_level=true # 
 python scripts/run_post_hoc.py final      # 12d. adopted candidate on test, run ONCE (M2GL + AI1GL) -> results/post_hoc/
 python analysis/step3_posthoc/envelope_check.py        # 12e. P5: vibration vs sound envelope on aligned clips
 python analysis/step3_posthoc/envelope_modulation.py   # 12f. P5: sound-envelope modulation, envelope metrics
+python analysis/step3_figures/example_predictions.py   # 13a. fold-0 re-fit for the example-spectra figure (~25 min GPU)
+python analysis/step3_figures/make_figures.py          # 13b. all figures -> results/figures/ (docs/15)
 python -m pytest                     # unit tests + data tests
 ```
 
@@ -78,6 +80,7 @@ Run them with the project venv: `uv run python …`, or `.venv\Scripts\python.ex
 | `results/s1_audio.{md,json}` | the S1 / S2 decision table for the audio task |
 | `results/audio_models/` | per-recording scores, `summary.md`, `tuning_log.jsonl` (every validation trial) |
 | `results/post_hoc/` | P2 / P3+P4 logs, `tuning_log.jsonl`, the one test run `final_summary.{md,json}` + per-recording CSVs (docs/13) |
+| `results/figures/` | the 10 figures (PNG + PDF), explained in docs/15 |
 | `results/baselines/` | per-recording scores per split, `summary.json`, `summary.md` (the baseline table) |
 
 `cache/` (signals, features, B0 conversions, embeddings) is git-ignored: anyone with the dataset can rebuild it.

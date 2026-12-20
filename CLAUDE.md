@@ -146,6 +146,8 @@ ambitious one that is not finished.
    - 2026-12-18: plain-language results explainer for the team: `docs/12_results_explained.md`.
    - 2026-12-18: full conceptual explainer of all coding work (metrics, every step, why, outcomes, ~54 likely panel
      questions with answers): `docs/14_implementation_explained.md`. Keep it updated as steps complete.
+   - 2026-12-20: 10 meeting/paper figures `results/figures/` (`analysis/step3_figures/make_figures.py`; Fig. 3 needs
+     `example_predictions.py`, fold-0 re-fit), explained in `docs/15_figures_explained.md`.
    - **Post-hoc improvement round (2026-12-18, done): `docs/13_post_hoc_improvements.md`, `results/post_hoc/`.**
      Rules fixed before trials: select on validation only, ≥ 0.05 dB bar, one test run, S1 stays not met.
      - P1 width 64: val 4.01 vs 4.00 → not adopted (size is not the limit).
