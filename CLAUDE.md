@@ -148,6 +148,8 @@ ambitious one that is not finished.
      questions with answers): `docs/14_implementation_explained.md`. Keep it updated as steps complete.
    - 2026-12-20: 10 meeting/paper figures `results/figures/` (`analysis/step3_figures/make_figures.py`; Fig. 3 needs
      `example_predictions.py`, fold-0 re-fit), explained in `docs/15_figures_explained.md`.
+   - 2026-12-20: 28-slide HTML deck for the supervisor meeting: edit `presentation/deck_source.html`, then
+     `uv run python presentation/build_deck.py` → self-contained `presentation/progress_review.html` (figures embedded).
    - **Post-hoc improvement round (2026-12-18, done): `docs/13_post_hoc_improvements.md`, `results/post_hoc/`.**
      Rules fixed before trials: select on validation only, ≥ 0.05 dB bar, one test run, S1 stays not met.
      - P1 width 64: val 4.01 vs 4.00 → not adopted (size is not the limit).
