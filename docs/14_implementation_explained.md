@@ -27,7 +27,7 @@ step notes (docs/05 to docs/13) are the sources, and this document ties them tog
   - C8. Day 5b: re-implementing Cai et al. 2021 (B5) and the main table
   - C9. The post-hoc improvement round (P1–P5)
   - C10. Where we stand and what comes next
-- Part D — Questions the supervisor or panel may ask, with answers
+- Part D — Questions the supervisor or panel may ask, with answers (Q1–Q56)
 - Part E — Glossary
 
 ---
@@ -1280,6 +1280,35 @@ passive touch in the experiment differs from the active stroke of the recording.
 Test the envelope modulation perceptually; try a conditional generative model for stroke-to-stroke variation; add the
 steel-tip condition and taps; test on LMT-69 or LMT-108 across datasets; find better cues for the vibration level, the
 main remaining error.
+
+## D10. Doubts raised while reading (added 2026-12-20)
+
+**Q55. What is the difference between B1 (global mean) and the oracle material mean?**
+Both output one average spectrum, played as shaped noise. The difference is **what is averaged**:
+- **B1** averages the spectra of the **training materials** (about 125 per fold, each material counted once). It gives
+  the **same** output for every test recording, whatever the material. It uses no information about the test material,
+  so it is a real method that could be used in practice. It answers: "what if we play a generic texture?".
+- **The oracle** averages the **test material's own other recordings** (only those sharing no samples with the test
+  recording). So every test material gets its **own** exact average spectrum. No real method can do this: it needs
+  real recordings of the very material we claim not to know. It answers: "how good could a perfect averaging method be?".
+- On the unseen test: B1 6.82 / 3.03 dB, oracle 3.72 / 2.45 dB (raw / shape). Everything between them is what a model
+  could learn from the input. M2 (4.34) closes (6.82 − 4.34) / (6.82 − 3.72) = 80 % of that gap.
+- Analogy: predicting a student's exam score. B1 = the class average for everyone; the oracle = that student's own
+  average over their other exams; our model = a prediction from what we can observe about the student.
+
+**Q56. Zhan and Cai used only 9 materials and we use 184. How can their models give results comparable to ours?**
+Because we did **not** use their trained models or their published numbers. We took their **architectures and training
+recipes** and **trained them from scratch on our data**: the same 184 materials, the same 5 unseen-material folds, the
+same about 125 training materials per fold, the same metric. "9 materials" describes the experiments in their papers,
+not the models we compared. So the comparison is method against method, with identical data. That is the reason for
+re-implementing them (C6.1).
+- Zhan's network is a strong, general image-to-image architecture (the CycleGAN generator). Given our data, it learns
+  about as much as our model on raw LSD. Both models are limited by the same thing (the data), and both miss the level
+  on the same materials (error correlation r = 0.76, P2).
+- Cai's GAN, on the same data, does poorly on unseen materials (6.13 dB): it memorises its training materials. On their
+  9 seen materials this did not show, because their test images came from the same materials as training.
+- Their published scores (SSIM, FID, LPIPS on 9 seen materials) cannot be compared with ours at all; they go into
+  related work, labelled not comparable.
 
 ---
 
