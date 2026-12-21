@@ -144,8 +144,8 @@ ambitious one that is not finished.
        Fusion vs prior work (docs/06 §3): AI1 beats B4 (4.21 vs 4.43, p_holm 0.015) and B5 (p_holm 1e-19), shape too.
      - Objective status: S1 not met, S2 met, S3 met (fragile). All tests pass.
    - 2026-12-18: plain-language results explainer for the team: `docs/12_results_explained.md`.
-   - 2026-12-18: full conceptual explainer of all coding work (metrics, every step, why, outcomes, ~54 likely panel
-     questions with answers): `docs/14_implementation_explained.md`. Keep it updated as steps complete.
+   - 2026-12-18: full conceptual explainer of all coding work (metrics, every step, why, outcomes, ~67 likely panel
+     questions with answers; Q57–Q67 added 2026-12-21 from slide prep): `docs/14_implementation_explained.md`. Keep it updated as steps complete.
    - 2026-12-20: 10 meeting/paper figures `results/figures/` (`analysis/step3_figures/make_figures.py`; Fig. 3 needs
      `example_predictions.py`, fold-0 re-fit), explained in `docs/15_figures_explained.md`.
    - 2026-12-20: 28-slide HTML deck for the supervisor meeting: edit `presentation/deck_source.html`, then

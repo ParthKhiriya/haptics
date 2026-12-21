@@ -27,7 +27,7 @@ step notes (docs/05 to docs/13) are the sources, and this document ties them tog
   - C8. Day 5b: re-implementing Cai et al. 2021 (B5) and the main table
   - C9. The post-hoc improvement round (P1–P5)
   - C10. Where we stand and what comes next
-- Part D — Questions the supervisor or panel may ask, with answers (Q1–Q56)
+- Part D — Questions the supervisor or panel may ask, with answers (Q1–Q67)
 - Part E — Glossary
 
 ---
@@ -1315,6 +1315,171 @@ re-implementing them (C6.1).
   9 seen materials this did not show, because their test images came from the same materials as training.
 - Their published scores (SSIM, FID, LPIPS on 9 seen materials) cannot be compared with ours at all; they go into
   related work, labelled not comparable.
+
+## D11. Doubts raised while preparing the slides (added 2026-12-21)
+
+**Q57. What is "median coherence 0.28"?**
+Coherence compares two signals one frequency at a time: C(f) = |S_xy(f)|² / (S_xx(f) · S_yy(f)), between 0 and 1. It is
+the fraction of the vibration's power at frequency f that a **linear filter of the sound** could explain, moment by
+moment. 1 = fully predictable from the sound; 0 = unrelated.
+- For each aligned bare-finger recording we averaged the coherence over 20–1000 Hz (one number per clip), then took the
+  median over the 743 coupled clips: **0.28**. As a control, pairing a vibration with another material's sound gives
+  about **0.05**.
+- Meaning: only about a quarter of the vibration follows the sound waveform. So the exact waveform cannot be predicted,
+  which is why we predict the spectrum (Q1).
+- Why the spectrum is still predictable: predicting a spectrum does not need the sound to track every wiggle, only to
+  tell what kind of surface it is and how rough it is, a statistical relation that survives low coherence.
+- Why coherence is low at all: the microphone records air-borne sound (surface, finger, room), the accelerometer the
+  mechanical vibration of the device body. They are related, but not the same signal.
+
+**Q58. What does "91 % of the variance in vibration strength is between materials" mean?**
+Each recording gets one **level**: its total vibration power in 20–1000 Hz, in dB. Across the recordings the levels
+vary, and that variance splits into two parts:
+- **between materials**: how much the material averages differ from each other (SD **7.3 dB**; material averages span
+  37.6 dB);
+- **within a material**: how much a material's recordings differ from their own average (SD **2.3 dB**).
+
+Between-material share = 7.3² / (7.3² + 2.3²) = 53.3 / 58.6 ≈ **91 %**. So how strongly a surface vibrates is mainly a
+property of the material, not noise from how the operator pressed. Consequences: a model must predict the level, not
+just the shape; raw LSD (which includes level) is the primary metric; and the experiment keeps the predicted level
+instead of equalising loudness (D17).
+
+**Q59. What exactly is the 5-fold cross-validation? Do we train 5 times?**
+Yes. The 184 materials are divided into **5 groups of about 37**, stratified by class (each group has a similar mix of
+wood, stone, …). For fold k, group k is the test set; of the remaining ~147 materials, 15 % (~22) are held out for
+validation and ~125 are used for training.
+- Every model is trained **5 times from scratch**, once per fold (M2 is itself 5 seeds, so 25 networks in total).
+- Validation materials are used for early stopping and tuning; test materials are never used in training or choices.
+- At the end, **every one of the 184 materials has exactly one test score**, from a model that never saw it; we report
+  the mean over the 184.
+- Why not a single split: 37 test materials would give a noisy number that depends on which 37 were drawn.
+  Cross-validation tests on all 184 and still never tests a model on its own training materials.
+
+**Q60. In target S4, what do "d_z ≥ 0.7" and "N = 20" mean?**
+N = 20 is the number of participants. d_z is the effect size for a **paired** comparison (each person rates both ours
+and the baseline):
+1. for each participant, average their ratings over the 10 materials, for ours and for the baseline;
+2. take the difference per participant, d (e.g. 72 − 60 = +12);
+3. d_z = mean(d) / SD(d) over the 20 participants.
+
+Example: mean difference 10 points, SD across people 14 points → d_z ≈ 0.71. d_z measures how **consistently** people
+prefer ours, not just by how much. Conventional labels: 0.2 small, 0.5 medium, 0.8 large.
+The pairing of 0.7 with 20 people is a **power** calculation: with N = 20 and α = 0.05, a true effect of d_z = 0.7 is
+detected 84 % of the time. Smaller effects need more people (d_z = 0.5 needs about 34). So S4 is stated honestly for
+what 20 participants can show: a clear, large preference (see also Q49).
+
+**Q61. Walk through the pipeline figure (slide 11 / Fig. 1): what is the data at each step?**
+Top row, the audio model M2:
+- **Contact sound** (1 s, 44.1 kHz): 44,100 samples of the microphone signal of a finger sliding on the surface.
+- **Log-mel spectrogram** (16 kHz, 64 bands, 10 ms frames, 64 × 101): the sound is resampled to 16 kHz and cut into
+  short overlapping frames every 10 ms (101 frames in 1 s). In each frame the energy in **64 bands spaced like human
+  hearing** ("mel") is measured and taken in dB (log). Result: a 64 × 101 image, frequency × time.
+- **Audio CNN** (0.22 M parameters per network, 5-network ensemble): 4 convolution blocks pool along frequency only
+  (keeping time resolution), then 2 dilated 1-D convolutions along time let each output frame hear about **±70 ms**.
+  The output head gives **84 dB values for each of the 101 frames**. Five networks trained with different seeds are
+  averaged.
+- **Vibration spectrum** (84 values, dB, 20–1000 Hz): the 101 frame spectra are averaged (in power) into one 84-value
+  spectrum. The 84 bins are the metric's grid: at 3 kHz with a 256-sample window the bins are 11.7 Hz apart, and 84 of
+  them lie between 20 and 1000 Hz.
+- **Shaped noise** (3 kHz): 1 s of white noise (3,000 samples) whose frequencies are scaled so its power matches the
+  predicted spectrum (C2). The phase is random, which is fine because the skin does not feel phase.
+- **Actuator**: this waveform is what participants will feel.
+
+Bottom row, the image path of AI1:
+- **Surface photo** (350 crops per material): close-up crops of the material's photo.
+- **DINOv2-S (frozen) + small trained branch**: DINOv2 turns a crop into a 384-number description (one random crop per
+  training step; the mean over all crops at test time). A small trained layer maps it to **84 dB corrections**.
+- **Image term added at the output**: the 84 corrections are added to every frame of the audio output, nudging the
+  spectrum up or down.
+
+Dashed box, scoring: the Welch PSD of the played waveform (20–1000 Hz) is compared bin by bin, in dB, with the real
+recording's; the root-mean-square difference is the LSD, computed on unseen test materials only.
+
+**Q62. What is DINOv2-S?**
+A pretrained image model from Meta AI (Oquab et al., "DINOv2: Learning Robust Visual Features without Supervision",
+2023). It is a Vision Transformer trained by **self-supervision** on about 142 million images without labels: it learns
+to give matching descriptions to different views of the same image. "-S" is the small version (ViT-S/14, about 21 M
+parameters, a 384-number embedding per image). Its features are known to be strong and general, including texture.
+We keep it **frozen**: with about 125 training materials per fold we cannot train an image network, so we reuse its
+general description of the surface and train only a tiny layer on top. ResNet-50 was the alternative; DINOv2 was better
+on validation (5.50 vs 5.76 dB, D10).
+
+**Q63. Zhan has 16.7 M and Cai 170 M parameters. How could they be trained on a 6 GB laptop GPU, and why not make our
+model as big?**
+GPU memory is mostly the parameters, the optimiser's copies of them, and the activations of one batch:
+- **Zhan (16.7 M)**: about 67 MB of weights, roughly 270 MB with Adam's extra state; batch 5. Fits easily, about
+  **20 min per fold**.
+- **Cai (170 M)**: about 680 MB of weights, roughly 2.7 GB with Adam; batch 8. Fits, but is slow (≈ 0.4 s per step).
+
+Where the hardware **did** limit us is Cai's training length: the paper trains 720,000 steps on 256 × 256
+spectrograms, which would take about 80 h per run on this GPU (and we need 5 runs). We used 128 × 128 inputs (which
+also match our 1 s clips at 3 kHz) and 6,000 steps (≈ 40 min per fold), chosen from a learning curve: Cai's validation
+error stopped improving after 1,000–2,000 steps, so longer training would mostly memorise more (docs/11). This is an
+honest caveat: B5 is an adapted re-implementation, not the exact published run.
+Our own model is small because **data, not size or hardware, is the limit**: width 16 → 32 gained 0.05 dB, width 64
+gained nothing (4.01 vs 4.00 on validation), and Zhan's much larger network is not better (Q45, Fig. 8).
+
+**Q64. Why are the vibration powers in Fig. 3 negative?**
+They are in decibels, 10 · log₁₀(power), which is negative whenever the power is below 1 unit. The accelerometer values
+are small (standard deviation ≈ 0.04–0.07 in the raw units, undocumented but probably g), so the power per frequency
+bin is around 10⁻⁵–10⁻⁶, i.e. −50 to −60 dB. Only differences matter: −40 dB is 10 times the power of −50 dB. LSD is
+built from differences between real and generated spectra, so the unknown unit cancels completely.
+
+**Q65. What does "Wilcoxon p_holm = 0.074" (ours vs Zhan) show, and how is it calculated?**
+The question: across materials, is our model reliably better than Zhan's, or could a difference this small be chance?
+The **Wilcoxon signed-rank test**:
+1. for each of the 184 materials, d = LSD(ours) − LSD(Zhan) (negative = we did better);
+2. rank the materials by |d|, smallest to largest;
+3. sum the ranks of the materials where we won and of those where Zhan won;
+4. if the two models were equal, the sums would be about the same; the p-value is the probability of an imbalance at
+   least this large when they are equal.
+
+It uses ranks, so a few extreme materials (tar) cannot dominate, and it is paired, so it compares both models on the
+same material, which removes "some materials are hard for everyone".
+**Holm correction**: S1 compares our model with five baselines (B0, B1, B2-A, B3, B4). With five tests, the chance that
+one looks significant by luck grows. Holm sorts the five p-values and multiplies the smallest by 5, the next by 4, and
+so on. Zhan's comparison had the largest p-value, so its multiplier is 1: raw and Holm p are both 0.074.
+Meaning: 0.074 > 0.05. We are ahead on average (4.34 vs 4.43) and win on 99 of 184 materials, but we cannot claim to be
+better on raw LSD, so S1 is not met. On shape the same test gives p_holm = 1.2 × 10⁻⁷: there we are clearly better.
+
+**Q66. What is "mean gain −0.13 dB, 95 % CI [−0.25, −0.005]" for the image?**
+The gain per material is LSD(audio + image) − LSD(audio only); negative means the photo helped (lower LSD is better).
+The mean over the 184 materials is **−0.125 dB**.
+The 95 % confidence interval comes from the **bootstrap**:
+1. draw 184 materials **with replacement** from our 184 (some appear twice, some not at all);
+2. compute the mean gain of that resampled set;
+3. repeat 10,000 times;
+4. the middle 95 % of the 10,000 means runs from **−0.247 to −0.005**.
+
+Meaning: the whole interval is below zero, so the data are consistent with "the photo helps", and S3 is met by the
+rule frozen in advance. But the upper end almost touches zero, so the gain is small and fragile: 92 materials improved
+and 92 got worse, and the mean is driven by a few big rescues (tar, iroko, rosewood). Hence the wording "the image
+helps on a few large failures".
+
+**Q67. What is the whole-clip level offset (post-hoc P3+P4), and why was it not kept?**
+The problem it targeted: the largest remaining error is the overall **level**, but in M2 each output frame hears only
+about ±70 ms of sound, while "how strongly this material vibrates" is a property of the whole clip.
+The change (`global_level` in the code):
+1. average the CNN's internal features over all 101 frames, giving one summary of the whole 1 s clip;
+2. a small extra layer turns it into **one number in dB**;
+3. that number is added to all 84 frequencies of every frame, moving the whole spectrum up or down (louder or quieter)
+   without changing its shape;
+4. the new layer starts at **zero**, so training starts from exactly M2 and only learns an offset if it helps.
+
+Outcome:
+
+| | Validation | Test raw | Test shape |
+|---|---|---|---|
+| M2 (frozen) | 4.00 | 4.34 | 2.73 |
+| M2 + level offset | 3.89 | 4.32 (p = 0.77) | 2.80 (worse, p = 0.006) |
+
+On validation it gained 0.11 dB, over twice the 0.05 dB bar, so by the pre-set rules it was adopted and given its one
+test run. On test the gain almost vanished and shape got slightly worse (probably because the rest of the network
+re-adapts during joint training; the offset itself is the same at every frequency and cannot change the shape).
+The reason is **selection optimism**: the change was picked because it scored well on the same 22 validation materials
+used for early stopping, so part of the 0.11 dB was luck on those materials. The single test run is the honest check,
+and it said "no real gain", so the frozen M2 / AI1 remain the models for the stimuli. This is a point in our favour:
+the protocol caught an improvement that was not real (see also Q46).
 
 ---
 
