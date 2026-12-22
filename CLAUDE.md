@@ -57,8 +57,10 @@ helper for the whole project**. Concretely:
 |---|---|
 | 2026-12-11 | Coaching starts (Step 1 begins) |
 | **2026-12-20 → 12-23** | **Software complete** (model + eval + experiment playback tooling). This code is likely the final paper code, so it must be publication quality. On 2026-12-16 the user allowed 2–3 extra days (target 12-23): **quality first, no compromises**. |
-| 2026-12-20 → 2027-01-05 | Human perceptual experiment on real participants |
-| **2027-01-06** | **BTP evaluation** — demo whole project + experiment results to the professor panel |
+| ~~2026-12-20 → 2027-01-05~~ | ~~Human perceptual experiment~~ — **moved after the BTP evaluation** (supervisor, 2026-12-21) |
+| 2026-12-22 → 2027-01-05 | **Improve the software as much as possible** (supervisor's priority); plan in `docs/16_meeting_2026-12-21_plan.md` |
+| 2027-01-07 → ≈ 01-20 | Human perceptual experiment (software and stimuli must be ready by 01-06) |
+| **2027-01-06** | **BTP evaluation** — demo whole project + objective results to the professor panel (no experiment results yet) |
 | **2027-01-29** | **World Haptics Conference paper deadline** |
 
 Every plan must fit these dates. Prefer a focused, defensible, well-evaluated result over an
@@ -160,8 +162,15 @@ ambitious one that is not finished.
      - P5 time-varying strength: real sliding fluctuates ~2× more than our shaped noise; the sound envelope predicts part
        of it (r 0.34 vs control 0). LSD cannot judge it → pilot on the actuator or an extra experiment condition
        (Parth + supervisor). Code: `src/haptics/temporal.py`, `analysis/step3_posthoc/`.
-   - **Next:** the experiment software (actuator EQ, calibration, rating UI, out-of-fold stimuli). Needs the actuator
-     details from Parth (model and datasheet, amplifier / sound card, accelerometer or DAQ, contact setup, headphones).
+   - **2026-12-21 supervisor meeting** (`docs/16_meeting_2026-12-21_plan.md`, draft, decisions D-A…D-F open):
+     experiment moved after 01-06; priority = improve the software. Sir asked for: (1) prior-work metrics too
+     (Zhan: LMS + waveform RMSE / MAE / global SSIM; Cai: real-data classifier accuracy + FID), with a metric validity
+     check; (2) their splits: both seen materials (Zhan random 8:1:1 over crops, leaks; Cai 8:1:1 within 9 materials);
+     (3) seen vs unseen comparison on the same 53 materials; (4) steel tooltip after bare finger is final.
+     Per-recording CSVs hold metrics only: final fits must be re-run with output saving.
+   - **Next:** Phase A (prior-work metrics, seen vs unseen) → improvement round 2 (I0 error analysis, I1 tap sound,
+     I2 temporal) → steel tip → freeze for 01-06. Experiment software in parallel (teammate); still needs the actuator
+     details from Parth.
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 
