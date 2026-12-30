@@ -1,0 +1,22 @@
+[
+ {
+  "split": "unseen_material_5fold",
+  "method": "B4-zhan",
+  "n": 1356,
+  "n_matched": 1356,
+  "mean_diff_db": -0.0012984781861118734,
+  "mean_abs_diff_db": 0.2915803774639818,
+  "tolerance_db": 0.1,
+  "ok": true
+ },
+ {
+  "split": "seen_material_heldout_piece",
+  "method": "B4-zhan",
+  "n": 106,
+  "n_matched": 106,
+  "mean_diff_db": 0.2735956035433002,
+  "mean_abs_diff_db": 0.46294427686838896,
+  "tolerance_db": 0.1,
+  "ok": false
+ }
+]

@@ -1,0 +1,22 @@
+[
+ {
+  "split": "unseen_material_5fold",
+  "method": "M2-cnn-segments-paired",
+  "n": 1356,
+  "n_matched": 1356,
+  "mean_diff_db": 1.1163862825167466e-08,
+  "mean_abs_diff_db": 2.5757280310188595e-06,
+  "tolerance_db": 0.03,
+  "ok": true
+ },
+ {
+  "split": "seen_material_heldout_piece",
+  "method": "M2-cnn-segments-paired",
+  "n": 106,
+  "n_matched": 106,
+  "mean_diff_db": 1.405387898404617e-07,
+  "mean_abs_diff_db": 2.483648577703787e-06,
+  "tolerance_db": 0.03,
+  "ok": true
+ }
+]

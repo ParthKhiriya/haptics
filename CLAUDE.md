@@ -168,9 +168,17 @@ ambitious one that is not finished.
      check; (2) their splits: both seen materials (Zhan random 8:1:1 over crops, leaks; Cai 8:1:1 within 9 materials);
      (3) seen vs unseen comparison on the same 53 materials; (4) steel tooltip after bare finger is final.
      Per-recording CSVs hold metrics only: final fits must be re-run with output saving.
-   - **Next:** Phase A (prior-work metrics, seen vs unseen) → improvement round 2 (I0 error analysis, I1 tap sound,
-     I2 temporal) → steel tip → freeze for 01-06. Experiment software in parallel (teammate); still needs the actuator
-     details from Parth.
+   - **Round 2 (2026-12-29/30, done):** code by the teammate (`docs/17_round2_guide.md`, `scripts/v2/`, `src/haptics/v2/`), results in
+     `results/v2/`, summary `docs/18_round2_results.md`. S1–S3 unchanged.
+     - Prior-work metrics: B4 beats M2 / AI1 on Zhan's spectrogram metrics; report this openly. Waveform RMSE / MAE are not valid
+       here, and B4 "beats" a real recording on spectrogram RMSE. No output is recognised by the classifier.
+     - Seen vs unseen gap: AI1 0.72, M2 0.63 dB. A leaking random split flatters scores by about 1.5 dB (illustration only).
+     - B4 is not repeatable on the GPU: seen split 3.87 ± 0.21 dB over five identical fits. Do not claim a seen-split win over B4.
+     - Tap sound not adopted. Time-varying strength adopted (post hoc): envelope correlation 0.01 → 0.34, LSD +0.03 dB.
+     - Steel tip, unseen: AI1 5.52, M1 5.95, B4 6.31, B1 7.80.
+     - Editing any file in `scripts/v2/` or `src/haptics/v2/` makes `run_all.py` repeat its steps (saved folds are reused).
+   - **Next:** Parth / supervisor decide whether the time-varying AI1 goes into the experiment → update slides and docs/12, 14 →
+     freeze for 01-06. Experiment software in parallel (teammate); still needs the actuator details from Parth.
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 

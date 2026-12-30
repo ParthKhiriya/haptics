@@ -1,0 +1,42 @@
+{
+ "share_of_level_error_in_worst_20_percent": 0.41500736279851647,
+ "raw_vs_level_error_r": {
+  "M2-cnn-segments-paired": 0.9200177933650148,
+  "AI1-cnn-audio+image": 0.891263714196542,
+  "B4-zhan": 0.8981199374115767
+ },
+ "level_error_M2_vs_B4_r": 0.8506064606167546,
+ "level_error_vs_real_level_rho": {
+  "M2-cnn-segments-paired": -0.5847450444029204,
+  "AI1-cnn-audio+image": -0.6277455645238967,
+  "B4-zhan": -0.6422261177785056
+ },
+ "sound_level_vs_vibration_level_rho": 0.4123769528616285,
+ "cue_vs_M2_level_error_validation": {
+  "sound level": {
+   "rho": -0.1361699130005988,
+   "p": 0.20586264808460591,
+   "n": 88
+  },
+  "tap: impact level": {
+   "rho": -0.16093128103976614,
+   "p": 0.13416823798500888,
+   "n": 88
+  },
+  "tap: late level": {
+   "rho": -0.04047057166003311,
+   "p": 0.708127011409551,
+   "n": 88
+  },
+  "tap: decay": {
+   "rho": -0.1380719242013314,
+   "p": 0.19953969638743924,
+   "n": 88
+  },
+  "tap: high minus low bands": {
+   "rho": 0.1009827057870452,
+   "p": 0.3491944867762444,
+   "n": 88
+  }
+ }
+}
