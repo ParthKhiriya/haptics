@@ -1,6 +1,6 @@
 # 19 — Round 3: the last improvement round
 
-*Written 2027-01-01. **Code freeze: 2027-01-03, end of day.** BTP evaluation: 2027-01-06. Status: **approved by Parth 2027-01-01, running**.*
+*Written 2027-01-01. **Code freeze: 2027-01-03, end of day.** BTP evaluation: 2027-01-06. Status: **approved by Parth 2027-01-01; test run and exam done the same day, results in `docs/20_round3_results.md`**.*
 
 All numbers in §1–2 are **pilots on validation materials**. No test material was scored. They show what is worth building; they
 are not results. S1 (not met), S2 (met) and S3 (met, fragile) do not change, and everything in this round is post hoc.

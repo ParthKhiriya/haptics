@@ -191,8 +191,14 @@ ambitious one that is not finished.
      - 15 complete materials outside the official 184 (no shared recordings) → untouched final exam. Tar (C3_S1_M21) has the same
        recordings as the extra "polyaramids" (C3_S1_M20): one label is wrong.
      - **Selection done (2027-01-01, `results/v3/selection.md`, docs/19 §11): final model = frozen AI1 + kernel model + sound-carrier playback**;
-       sound only = M2 + kernel. AI2 rejected by the fixed rule. Code: `src/haptics/v3/`, `scripts/v3/`. Next: Parth commits → one test
-       run (`test_run.py fit`, `report`) → one exam (`exam.py`). Never rerun them, never tune on the 15 exam materials.
+       sound only = M2 + kernel. AI2 rejected by the fixed rule. Code: `src/haptics/v3/`, `scripts/v3/`.
+     - **Test run and exam done once (2027-01-01, commit `a42fddf`), `docs/20_round3_results.md`, `results/v3/test/`, `results/v3/exam/`.**
+       Never rerun them, never tune on the 15 exam materials.
+       - Unseen test, raw LSD: final **3.94**, sound-only 4.08, B4 4.44 as published / 4.32 with our playback (p_holm 6e-8 / 3e-5). RMSE 0.255 vs 0.265.
+         SSIM is a tie; B4 as published is better on fluctuation error. Post hoc: S1 stays not met.
+       - Timing gains come from the playback (every method gets correlation 0.57). Seen split: the kernel model does not help (3.47 vs AI1 3.39).
+       - Exam (15 new materials): final 3.71, B4 4.45 / 4.31, better on 10 of 15, **not significant** (p_holm 0.11 / 0.14); M2 alone 3.72.
+     - Still open before the freeze: steel tip with the new playback, figures, docs 12 / 14 / 15, slides, full test suite.
    - **Next:** Parth / supervisor decide whether the time-varying AI1 goes into the experiment → update docs/12, 14, 15 →
      freeze for 01-06. Experiment software in parallel (teammate); still needs the actuator details from Parth.
 
