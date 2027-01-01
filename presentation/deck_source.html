@@ -181,11 +181,10 @@
       <ul class="clean tight">
         <li>Checked the dataset in depth, including its hidden problems</li>
         <li>Fixed the metrics, split, baselines and targets <b>before</b> training</li>
-        <li>Audio → vibration model</li>
-        <li>Image and audio + image models (the ablation)</li>
-        <li>Re-implemented 2 prior works on our split (Zhan 2024, Cai 2021)</li>
-        <li>Compared on <b>their</b> metrics too, and on seen vs unseen materials</li>
-        <li>Tested the same approach with a steel tip</li>
+        <li>Audio, image, and audio + image models (the ablation)</li>
+        <li>Two prior works re-trained on our split (Zhan 2024, Cai 2021), compared on <b>their</b> metrics too</li>
+        <li>Three improvement rounds; the last gave the <b>final model</b></li>
+        <li>An exam on 15 untouched materials, and a steel tip</li>
       </ul>
       <h3 style="margin-top:18px">Next</h3>
       <ul class="clean tight">
@@ -200,6 +199,7 @@
         <li>Our models</li>
         <li>Results</li>
         <li>A fair comparison with prior work</li>
+        <li>The final model</li>
         <li>The perceptual experiment</li>
       </ol>
     </div>
@@ -294,7 +294,7 @@
     <div class="arrow">→</div>
     <div class="step"><div class="t">Model</div><div class="d">predicts the vibration spectrum<br><span class="muted">84 values, 20–1000 Hz</span></div></div>
     <div class="arrow">→</div>
-    <div class="step"><div class="t">Synthesis</div><div class="d">white noise filtered to that spectrum</div></div>
+    <div class="step"><div class="t">Synthesis</div><div class="d">noise, or the sound itself, filtered to that spectrum</div></div>
     <div class="arrow">→</div>
     <div class="step out"><div class="t">Output</div><div class="d">1 s vibration for the actuator</div></div>
   </div>
@@ -372,7 +372,7 @@
       <table>
         <tr><th>Target</th><th>Criterion</th></tr>
         <tr><td><b>S1</b></td><td>Audio model significantly beats every baseline</td></tr>
-        <tr><td><b>S2</b></td><td>Raw LSD ≤ 5.0 dB (≥ 60 % of the floor → ceiling gap)</td></tr>
+        <tr><td><b>S2</b></td><td>Close ≥ 60 % of the floor → ceiling gap (raw LSD ≤ 6.11 dB)</td></tr>
         <tr><td><b>S3</b></td><td>Image gain</td></tr>
         <tr><td><b>S4</b></td><td>People rate ours closer to real than the baselines</td></tr>
         <tr><td><b>S5</b></td><td><i>Optional:</i> people cannot tell ours from real</td></tr>
@@ -386,7 +386,7 @@
 <section class="slide section">
   <div class="n">03</div>
   <h1>Our models</h1>
-  <p>Small and data-efficient on purpose.</p>
+  <p>Small and data-efficient on purpose. Frozen in December, before the first test.</p>
   <div class="footer"><span>BTP evaluation</span><span class="pg"></span></div>
 </section>
 
@@ -407,7 +407,7 @@
 <section class="slide section">
   <div class="n">04</div>
   <h1>Results</h1>
-  <p>All numbers come from the unseen-material test folds: 184 materials, each tested by a model that never saw it.</p>
+  <p>All numbers come from the unseen-material test folds: 184 materials, each tested by a model that never saw it. Parts 4 and 5 show the models frozen in December; the final model follows in part 6.</p>
   <div class="footer"><span>BTP evaluation</span><span class="pg"></span></div>
 </section>
 
@@ -420,7 +420,7 @@
     <div class="notes">
       <div class="note"><b>Ours (audio) 4.34 dB</b> vs Zhan 4.43: no significant difference</div>
       <div class="note"><b>Spectral shape: 2.73 vs 2.92</b>, significantly better than Zhan</div>
-      <div class="note"><b>Audio + image 4.21 dB</b> beats Zhan (p = 0.015) and Cai. On Zhan's own metrics, Zhan's model is ahead: see part 5</div>
+      <div class="note"><b>Audio + image 4.21 dB</b> beats Zhan (p = 0.015) and Cai. These are the frozen models; the final one is in part 6</div>
     </div>
   </div>
   <div class="footer"><span>BTP evaluation · Results</span><span class="pg"></span></div>
@@ -508,7 +508,7 @@
 <!-- Improvement rounds ================================================ -->
 <section class="slide">
   <div class="kicker">What is left · improvement rounds</div>
-  <h2>Two improvement rounds: accuracy did not improve, the behaviour over time did</h2>
+  <h2>The first two improvement rounds did not improve the accuracy</h2>
   <div class="body cols" style="gap:32px; grid-template-columns: 1.6fr 1fr">
     <div>
       <table>
@@ -517,12 +517,12 @@
         <tr><td>Average of ours and Zhan's</td><td><span class="pill wait">rejected</span> they fail on the same materials</td></tr>
         <tr><td>Whole-clip level offset</td><td><span class="pill warn">no gain on test</span> 4.32 vs 4.34 dB</td></tr>
         <tr><td>Adding the tap sound as an input</td><td><span class="pill wait">rejected</span> worse for both models</td></tr>
-        <tr><td><b>Strength that varies over time</b></td><td><span class="pill good">adopted</span> next two slides</td></tr>
+        <tr><td>A network for the strength over time</td><td><span class="pill warn">replaced</span> round 3 does it better, without training (part 6)</td></tr>
       </table>
     </div>
     <div>
       <div class="card"><h3>Rules, fixed before each round</h3><p>Choose on validation materials only, a minimum gain to adopt, and a single test run.</p></div>
-      <div class="card blue" style="margin-top:16px"><p>These results are <b>post hoc</b>. The main models stay the ones frozen before the test: M2 (audio) and AI1 (audio + image).</p></div>
+      <div class="card blue" style="margin-top:16px"><p>Everything after the first test is <b>post hoc</b>. The December models (M2, AI1) and their targets stay as they were.</p></div>
     </div>
   </div>
   <div class="footer"><span>BTP evaluation · What is left</span><span class="pg"></span></div>
@@ -537,51 +537,17 @@
     <div class="notes">
       <div class="note">Real vibration strength fluctuates <b>about 2× more</b> than our shaped noise (on 96 % of recordings)</div>
       <div class="note">LSD averages over time, so it <b>cannot detect</b> this difference</div>
-      <div class="note">The <b>sound</b> rises and falls too, and predicts part of it, so a model can learn it: next slide</div>
+      <div class="note">The <b>sound</b> rises and falls too, and predicts part of it. The final model uses this (part 6)</div>
     </div>
   </div>
   <div class="footer"><span>BTP evaluation · What the metric cannot see</span><span class="pg"></span></div>
-</section>
-
-<!-- Time-varying version ============================================== -->
-<section class="slide">
-  <div class="kicker">What the metric cannot see · our fix</div>
-  <h2>A time-varying version follows the real vibration better; Zhan still leads here</h2>
-  <div class="figwide">
-    <div class="fig"><img src="../results/figures/fig14_time_varying.png" alt="Strength over time of one typical clip: ours steady, ours time-varying, Zhan 2024, each against the real vibration"></div>
-    <div class="notes">
-      <div class="note"><b>Match to the real rise and fall</b> (mean correlation): 0.01 → <b>0.34</b>. Zhan: <b>0.47</b></div>
-      <div class="note"><b>Amount of fluctuation</b>, error: 1.41 → <b>0.80 dB</b>. Zhan: 0.76</div>
-      <div class="note"><b>Cost:</b> raw LSD 4.21 → 4.24 dB. Small, but significant</div>
-    </div>
-    <p class="small muted">Jute, audio + image model. The clip shown is the one closest to the median of all three methods, not a selected one. Post hoc.</p>
-  </div>
-  <div class="footer"><span>BTP evaluation · What the metric cannot see</span><span class="pg"></span></div>
-</section>
-
-<!-- Learning curve ==================================================== -->
-<section class="slide">
-  <div class="kicker">What is left · data</div>
-  <h2>More training materials would probably still help</h2>
-  <div class="body cols" style="gap:36px; grid-template-columns: 1.55fr 1fr">
-    <div class="fig"><img src="../results/figures/fig15_learning_curve.png" alt="Error against the number of training materials"></div>
-    <div style="display:flex; flex-direction:column; justify-content:center">
-      <ul class="clean">
-        <li>From 94 to 125 materials the error still falls: <b>0.17 dB</b> (audio) and <b>0.10 dB</b> (audio + image), both significant</li>
-        <li>Two random subsets per point, always tested on the same unseen materials</li>
-        <li>So the amount of data still limits us</li>
-        <li>The worst 20 % of materials cause <b>42 %</b> of the level error: tar, float glass, rosewood, …</li>
-      </ul>
-    </div>
-  </div>
-  <div class="footer"><span>BTP evaluation · What is left</span><span class="pg"></span></div>
 </section>
 
 <!-- Part 5: prior work ================================================= -->
 <section class="slide section">
   <div class="n">05</div>
   <h1>A fair comparison with prior work</h1>
-  <p>Their kind of split, their metrics, and a second way of touching: the steel tip.</p>
+  <p>Their kind of split, and their metrics.</p>
   <div class="footer"><span>BTP evaluation</span><span class="pg"></span></div>
 </section>
 
@@ -617,7 +583,7 @@
 
 <section class="slide">
   <div class="kicker">Prior work · their metrics</div>
-  <h2>On Zhan's spectrogram metrics, Zhan's model is clearly better than ours</h2>
+  <h2>On Zhan's spectrogram metrics, Zhan's model beat our frozen models clearly</h2>
   <div class="body">
     <table>
       <tr><th>Unseen materials</th><th class="num">Raw LSD ↓<br>(our metric)</th><th class="num">Spectrogram<br>RMSE ↓</th><th class="num">Spectrogram<br>SSIM ↑</th><th class="num">Follows strength<br>over time ↑</th><th class="num">Material recognised<br>(Cai, top-5) ↑</th></tr>
@@ -627,11 +593,11 @@
       <tr><td><b class="pr">Cai 2021</b> (image)</td><td class="num">6.20</td><td class="num">0.302</td><td class="num">0.309</td><td class="num">0.00</td><td class="num">3 %</td></tr>
       <tr class="ours"><td><b>Ours: audio</b></td><td class="num">4.34</td><td class="num">0.352</td><td class="num">0.240</td><td class="num">0.01</td><td class="num">6 %</td></tr>
       <tr class="ours"><td><b>Ours: audio + image</b></td><td class="num"><b>4.21</b></td><td class="num">0.349</td><td class="num">0.250</td><td class="num">0.01</td><td class="num">6 %</td></tr>
-      <tr class="ours"><td><b>Ours: audio + image, time-varying</b> (post hoc)</td><td class="num">4.24</td><td class="num">0.338</td><td class="num">0.319</td><td class="num">0.34</td><td class="num">7 %</td></tr>
+      <tr class="ours"><td><b>Ours: audio + image, time-varying</b> (round 2)</td><td class="num">4.24</td><td class="num">0.338</td><td class="num">0.319</td><td class="num">0.34</td><td class="num">7 %</td></tr>
     </table>
     <p class="small muted" style="margin-top:12px">Zhan and Cai re-trained on our split; this is a second training run, so LSD differs slightly from the main table (4.43, 6.13). Full metric list in the backup.</p>
   </div>
-  <div class="takeaway">Each model wins on the kind of error it was trained on. Ours has the better <b>average spectrum</b>; Zhan's follows the vibration better <b>over time</b>.</div>
+  <div class="takeaway">Each model wins on the kind of error it was trained on. Ours has the better <b>average spectrum</b>; Zhan's follows the vibration better <b>over time</b>. This is what round 3 set out to fix.</div>
   <div class="footer"><span>BTP evaluation · Prior work</span><span class="pg"></span></div>
 </section>
 
@@ -643,23 +609,116 @@
     <div class="notes">
       <div class="note"><b>Waveform RMSE:</b> two recordings of one surface never line up in time, so the quietest signal wins</div>
       <div class="note or"><b>Spectrogram RMSE</b> passes this check, so Zhan's lead there counts</div>
-      <div class="note or"><b>About half of that lead</b> comes from the random noise we play. The rest is probably its better timing</div>
+      <div class="note or"><b>About half of that lead</b> comes from the random noise we play. The rest is probably its better timing. Both led to round 3</div>
     </div>
     <p class="small muted">Check behind the last point: our same prediction played without the noise texture scores 0.306 instead of 0.352; Zhan 0.265.</p>
   </div>
   <div class="footer"><span>BTP evaluation · Prior work</span><span class="pg"></span></div>
 </section>
 
+<!-- Part 6: the final model ============================================= -->
+<section class="slide section">
+  <div class="n">06</div>
+  <h1>The final model</h1>
+  <p>Improvement round 3, 1 January 2027. Post hoc: designed after the first test results.</p>
+  <div class="footer"><span>BTP evaluation</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Final model · what is new</div>
+  <h2>Two simple additions; the neural network stays the same</h2>
+  <div class="flow" style="margin-bottom:24px">
+    <div class="step in" style="display:flex; flex-direction:column; justify-content:center"><div class="t">Input</div><div class="d">1 s contact sound<br>+ photo</div></div>
+    <div class="arrow">→</div>
+    <div style="flex:1.25; display:flex; flex-direction:column; gap:10px">
+      <div class="step"><div class="t">Our network</div><div class="d">AI1, unchanged</div></div>
+      <div class="step out"><div class="t">New · second opinion</div><div class="d">kernel regression</div></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="step" style="display:flex; flex-direction:column; justify-content:center"><div class="t">Average</div><div class="d">predicted spectrum</div></div>
+    <div class="arrow">→</div>
+    <div class="step out" style="flex:1.25; display:flex; flex-direction:column; justify-content:center"><div class="t">New · playback</div><div class="d">filter the <b>recorded sound</b> until it has exactly this spectrum</div></div>
+    <div class="arrow">→</div>
+    <div class="step" style="display:flex; flex-direction:column; justify-content:center"><div class="t">Output</div><div class="d">1 s vibration</div></div>
+  </div>
+  <div class="body cols c3" style="gap:22px; align-content:start">
+    <div class="card blue"><h3>Play the sound itself</h3><p>Like a voice: the sound is the source, our spectrum is the filter. Until now the source was random noise. Needs no training.</p></div>
+    <div class="card blue"><h3>A second opinion</h3><p>A classical model mixes the spectra of similar training sounds and photos. It makes partly different errors, so averaging helps.</p></div>
+    <div class="card"><h3>Rules, fixed before</h3><p>Chosen on validation materials only. Code committed, then <b>one</b> test run and <b>one</b> exam on 15 untouched materials.</p></div>
+  </div>
+  <div class="footer"><span>BTP evaluation · Final model</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Final model · playback</div>
+  <h2>The model decides which frequencies and how strong; the sound decides when</h2>
+  <div class="figwide">
+    <div class="fig"><img src="../results/figures/fig17_sound_playback.png" alt="Left: spectrum of the sound, the real vibration and what we play. Middle and right: strength over time with noise and with the filtered sound"></div>
+    <div class="notes">
+      <div class="note"><b>Not just playing the sound back:</b> its own spectrum (grey) is very different from a vibration</div>
+      <div class="note"><b>Match to the real rise and fall</b> (mean correlation): 0.01 → <b>0.57</b>. Zhan as published: 0.47</div>
+      <div class="note gr"><b>Control:</b> with the sound of a wrong material the correlation is 0.01</div>
+    </div>
+    <p class="small muted">Yak leather. The clip shown is the one closest to the medians over all aligned test clips, not a selected one. The control was run on validation materials.</p>
+  </div>
+  <div class="footer"><span>BTP evaluation · Final model</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Final model · what each step adds</div>
+  <h2>Both steps lower the error, and our playback also helps Zhan's model</h2>
+  <div class="body cols" style="gap:34px; grid-template-columns: 1.45fr 1fr">
+    <div class="fig"><img src="../results/figures/fig19_round3_steps.png" alt="Raw LSD before round 3, after the new playback, and after adding the kernel model"></div>
+    <div style="display:flex; flex-direction:column; justify-content:center; gap:16px">
+      <div class="note"><b>Playback: −0.13 dB.</b> Noise misses its target spectrum by about 1 dB per clip; the new playback hits it exactly</div>
+      <div class="note"><b>Kernel model: −0.15 dB</b>, 95 % CI [−0.22, −0.08]</div>
+      <div class="note or">We give Zhan's model our playback too, so the comparison is about the <b>prediction</b>, not about the playback</div>
+      <div class="note gr">3.94 is not "better than real": a prediction close to the average has an advantage over any single recording</div>
+    </div>
+  </div>
+  <div class="footer"><span>BTP evaluation · Final model</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Final model · test on 184 unseen materials</div>
+  <h2>Better than Zhan on the spectrum, level on SSIM, behind on fluctuation</h2>
+  <div class="figwide">
+    <div class="fig"><img src="../results/figures/fig18_round3_scores.png" alt="Six methods on five metrics with 95 % intervals"></div>
+    <div class="notes">
+      <div class="note"><b>Raw LSD against Zhan:</b> −0.50 dB (p = 6e-8), better on 125 of 184 materials. With our playback for Zhan: −0.38 dB (p = 3e-5)</div>
+      <div class="note"><b>Sound only</b> is enough: −0.36 and −0.24 dB, both significant</div>
+      <div class="note or"><b>Zhan as published still wins</b> on fluctuation error. The better timing (0.57) comes from the playback, so every method gets it</div>
+    </div>
+    <p class="small muted">Lines: 95 % intervals. A real recording has no correlation over time (0.02), because two strokes never have their peaks at the same moment.</p>
+  </div>
+  <div class="footer"><span>BTP evaluation · Final model</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Final model · exam</div>
+  <h2>15 untouched materials: same direction, but not statistically significant</h2>
+  <div class="body cols" style="gap:34px; grid-template-columns: 1.35fr 1fr">
+    <div class="fig"><img src="../results/figures/fig21_exam.png" alt="Raw LSD of our final model and of Zhan on each of the 15 new materials"></div>
+    <div style="display:flex; flex-direction:column; justify-content:center; gap:16px">
+      <div class="note"><b>Why an exam?</b> We had worked with the 184 for weeks. These 15 were never used by any model or decision, and were scored once</div>
+      <div class="note"><b>3.71 against 4.45 dB</b>, better on 10 of 15 materials</div>
+      <div class="note or"><b>Not significant:</b> p = 0.11. Zhan is clearly better on PET and porcelain</div>
+      <div class="note gr">9 plastics, 3 ceramics, 3 stones. 15 materials are too few to confirm a difference of this size</div>
+    </div>
+  </div>
+  <div class="footer"><span>BTP evaluation · Final model</span><span class="pg"></span></div>
+</section>
+
 <section class="slide">
   <div class="kicker">Second way of touching · steel tip</div>
-  <h2>With the steel tip, audio + image is best on LSD, and the photo helps more</h2>
+  <h2>The same method also works for a steel tip, on unseen materials</h2>
   <div class="body cols" style="gap:34px; grid-template-columns: 1.45fr 1fr">
-    <div class="fig"><img src="../results/figures/fig16_steel_tip.png" alt="Steel tip: raw LSD on unseen materials"></div>
+    <div class="fig"><img src="../results/figures/fig22_steel_round3.png" alt="Steel tip: raw LSD on unseen materials"></div>
     <div style="display:flex; flex-direction:column; justify-content:center; gap:16px">
-      <div class="note">All 184 materials, unseen. Sound and vibration of the steel tip are not synchronised, so we train at material level</div>
-      <div class="note"><b>Audio + image beats Zhan</b> (5.52 vs 6.31 dB). Zhan's model still leads on most of that paper's metrics</div>
-      <div class="note"><b>The photo is worth 0.43 dB</b> here, against 0.11 dB for the finger with the same training (exploratory)</div>
-      <div class="note">The sound of a <b>finger</b> predicts the steel tip's vibration almost as well as its own sound: 6.13 vs 5.95</div>
+      <div class="note"><b>1.02 dB better than Zhan</b> (p = 1e-8), 0.90 with our playback for Zhan. Nothing was chosen on steel data</div>
+      <div class="note">Most of this lead was there before round 3 (5.52 dB)</div>
+      <div class="note or"><b>On the 20 seen materials Zhan is ahead:</b> 4.62 against 5.25 dB (not significant)</div>
+      <div class="note gr">Steel sound and vibration were not recorded in step, so the timing cannot be judged</div>
     </div>
   </div>
   <div class="footer"><span>BTP evaluation · Steel tip</span><span class="pg"></span></div>
@@ -673,13 +732,13 @@
     <table class="roomy">
       <tr><th style="width:70px">Target</th><th>Criterion</th><th style="width:150px">Status</th><th>Evidence</th></tr>
       <tr><td><b>S1</b></td><td>Beat every baseline (audio)</td><td><span class="pill bad">not met</span></td><td>Beats B0–B3 clearly; no significant difference to Zhan on raw LSD</td></tr>
-      <tr><td><b>S2</b></td><td>Raw LSD ≤ 5.0 dB</td><td><span class="pill good">met</span></td><td>4.34 dB, closing 93 % of the floor → ceiling gap</td></tr>
+      <tr><td><b>S2</b></td><td>Close ≥ 60 % of the gap (≤ 6.11 dB)</td><td><span class="pill good">met</span></td><td>4.34 dB, 93 % of the gap. An easy bar: Zhan's model passes it too</td></tr>
       <tr><td><b>S3</b></td><td>Image gain</td><td><span class="pill good">met</span></td><td>−0.13 dB [−0.25, −0.005]; replicated in the improvement round</td></tr>
       <tr><td><b>S4</b></td><td>People rate ours closer to real</td><td><span class="pill wait">experiment</span></td><td>Also decides ours vs Zhan</td></tr>
       <tr><td><b>S5</b></td><td>People cannot tell ours from real</td><td><span class="pill wait">experiment</span></td><td>Optional</td></tr>
     </table>
   </div>
-  <div class="takeaway">All targets were fixed before training and none was moved afterwards. The experiment includes Zhan's model, so <b>people</b> decide between the two.</div>
+  <div class="takeaway">These are the frozen models, and no target was changed after the test. The final model does beat Zhan (<b>3.94 vs 4.44 dB</b>), but it came after the test, so S1 stays "not met".</div>
   <div class="footer"><span>BTP evaluation · Summary</span><span class="pg"></span></div>
 </section>
 
@@ -691,18 +750,19 @@
     <div class="card blue">
       <h3>We can claim</h3>
       <ul class="clean tight">
-        <li>Sound + photo beats the re-implemented prior models on LSD for <b>unseen</b> materials (4.21 vs 4.43 and 6.13 dB)</li>
-        <li>From sound alone, similar LSD to Zhan with about <b>15× fewer</b> parameters, and a better spectral shape</li>
-        <li>A <b>leak-free</b> test on 184 materials, and how much a leaking split hides</li>
-        <li>Evidence of which published metrics work on texture vibrations</li>
+        <li>On 184 <b>unseen</b> materials, a lower spectral error than Zhan's model, the better of the two prior works: <b>3.94 vs 4.44 dB</b>, and also with sound only (4.08)</li>
+        <li>A playback that gives any predicted spectrum a realistic course over time, without training</li>
+        <li>A <b>leak-free</b> test, and how much a leaking split hides</li>
+        <li>Which published metrics work on texture vibrations</li>
       </ul>
     </div>
     <div class="card orange">
       <h3>We cannot claim</h3>
       <ul class="clean tight">
-        <li>"Better than Zhan" in general: that model leads on spectrogram metrics and on timing</li>
-        <li>A large gain from the photo: −0.13 dB on average, from a few materials</li>
-        <li>That people can feel these differences. No objective metric shows that</li>
+        <li>That S1 is met, or that the result is confirmed: round 3 is post hoc and the exam is not significant</li>
+        <li>"Better than Zhan" on everything: SSIM is a tie, fluctuation is worse</li>
+        <li>"As good as real": a classifier recognises 59 % of real recordings and 2 % of ours</li>
+        <li>That people can feel these differences</li>
       </ul>
     </div>
   </div>
@@ -711,7 +771,7 @@
 
 <!-- Section: experiment ============================================== -->
 <section class="slide section">
-  <div class="n">06</div>
+  <div class="n">07</div>
   <h1>The perceptual experiment</h1>
   <p>Does the generated vibration feel like the real one?</p>
   <div class="footer"><span>BTP evaluation</span><span class="pg"></span></div>
@@ -727,7 +787,7 @@
       <ul class="clean tight">
         <li>Feel the <b>real</b> vibration, then rate each test stimulus from 0 to 100</li>
         <li>Stimuli: <b>ours</b>, Zhan, retrieval, rule-based, a hidden copy of the real one, and a wrong-material anchor</li>
-        <li>Possible extra stimulus: our <b>time-varying</b> version (to be decided)</li>
+        <li>Suggested extra: our spectrum played with <b>noise</b> instead of the sound (to be decided)</li>
         <li>10 materials spanning the classes and level range, each generated by a model that never saw it</li>
         <li>1 s stimuli, predicted level kept; finger resting on the actuator</li>
         <li>Headphones with pink noise mask the actuator's sound</li>
@@ -768,12 +828,12 @@
       <p>Is approval needed? Can we recruit 20 people for 7–20 January?</p>
     </div>
     <div class="card">
-      <h3>3 · Time-varying version as a stimulus</h3>
-      <p>It follows the real vibration better at almost the same LSD, but it is post hoc. LSD cannot tell whether people feel it, so we suggest adding it.</p>
+      <h3>3 · Which of our models?</h3>
+      <p>We suggest the <b>final model</b>: it has the lowest error on the test. It is post hoc, and we would say so in the paper.</p>
     </div>
     <div class="card">
-      <h3>4 · Main models</h3>
-      <p>Our recommendation: the frozen audio and audio + image models, since nothing beat them in accuracy on the test set.</p>
+      <h3>4 · Sound and noise as two conditions</h3>
+      <p>The same spectrum played both ways. Only this shows whether people feel the timing. It adds one stimulus per material.</p>
     </div>
   </div>
   <div class="footer"><span>BTP evaluation · Decisions</span><span class="pg"></span></div>
@@ -802,14 +862,14 @@
 <!-- Thanks =========================================================== -->
 <section class="slide section">
   <div class="n" style="font-size:64px">Thank you</div>
-  <p>Questions? Backup slides follow: full results, results per class, every prior-work metric, and repeatability.</p>
+  <p>Questions? Backup slides follow: full results of both stages, results per class, every prior-work metric, and repeatability.</p>
   <div class="footer"><span>BTP evaluation</span><span class="pg"></span></div>
 </section>
 
 <!-- Backup: full table =============================================== -->
 <section class="slide">
   <div class="kicker">Backup · full results</div>
-  <h2 style="margin-bottom:12px">All methods, unseen-material test folds</h2>
+  <h2 style="margin-bottom:12px">Frozen models: all methods, unseen-material test folds</h2>
   <div class="body">
     <table class="dense">
       <tr><th>Method</th><th class="num">Raw LSD (dB)</th><th class="num">Shape LSD (dB)</th><th class="num">Gap closed</th><th class="num">Level error (dB)</th></tr>
@@ -826,6 +886,49 @@
       <tr class="ref"><td>Ceiling (same material, another recording)</td><td class="num">3.99</td><td class="num">2.60</td><td class="num">100 %</td><td class="num">—</td></tr>
       <tr class="ref"><td>Oracle: exact material mean (unreachable)</td><td class="num">3.72</td><td class="num">2.45</td><td class="num">—</td><td class="num">—</td></tr>
     </table>
+  </div>
+  <div class="footer"><span>BTP evaluation · Backup</span><span class="pg"></span></div>
+</section>
+
+<!-- Backup: round 3 table ============================================= -->
+<section class="slide">
+  <div class="kicker">Backup · final model</div>
+  <h2 style="margin-bottom:12px">Round 3: all versions, 184 unseen materials</h2>
+  <div class="body">
+    <table class="dense">
+      <tr><th>Method</th><th class="num">Raw LSD ↓</th><th class="num">Shape LSD ↓</th><th class="num">Spectr. RMSE ↓</th><th class="num">SSIM ↑</th><th class="num">Correlation ↑</th><th class="num">Fluct. error ↓</th><th class="num">KID × 1000 ↓</th></tr>
+      <tr class="ref"><td>Real, same material</td><td class="num">3.99</td><td class="num">2.60</td><td class="num">0.312</td><td class="num">0.447</td><td class="num">0.02</td><td class="num">1.03</td><td class="num">0</td></tr>
+      <tr><td>Global mean, sound playback</td><td class="num">6.75</td><td class="num">2.86</td><td class="num">0.324</td><td class="num">0.219</td><td class="num">0.56</td><td class="num">0.87</td><td class="num">25</td></tr>
+      <tr><td><b class="pr">Zhan 2024</b>, as published</td><td class="num">4.44</td><td class="num">2.90</td><td class="num">0.265</td><td class="num">0.514</td><td class="num">0.47</td><td class="num"><b>0.76</b></td><td class="num">91</td></tr>
+      <tr><td><b class="pr">Zhan 2024</b>, sound playback</td><td class="num">4.32</td><td class="num">2.77</td><td class="num">0.261</td><td class="num">0.509</td><td class="num">0.57</td><td class="num">0.86</td><td class="num"><b>20</b></td></tr>
+      <tr class="ours"><td>AI1, frozen (noise)</td><td class="num">4.21</td><td class="num">2.79</td><td class="num">0.349</td><td class="num">0.250</td><td class="num">0.01</td><td class="num">1.41</td><td class="num">84</td></tr>
+      <tr class="ours"><td>AI1, sound playback</td><td class="num">4.09</td><td class="num">2.61</td><td class="num">0.258</td><td class="num">0.516</td><td class="num">0.57</td><td class="num">0.86</td><td class="num">23</td></tr>
+      <tr class="ours"><td>Kernel model alone, sound playback</td><td class="num">4.02</td><td class="num">2.54</td><td class="num">0.257</td><td class="num">0.506</td><td class="num">0.57</td><td class="num">0.86</td><td class="num">23</td></tr>
+      <tr class="ours"><td><b>Final:</b> AI1 + kernel, sound playback</td><td class="num"><b>3.94</b></td><td class="num">2.52</td><td class="num"><b>0.255</b></td><td class="num"><b>0.522</b></td><td class="num"><b>0.57</b></td><td class="num">0.86</td><td class="num">23</td></tr>
+      <tr class="ours"><td>Same spectrum, exact, with noise</td><td class="num">3.94</td><td class="num">2.52</td><td class="num">0.301</td><td class="num">0.444</td><td class="num">0.01</td><td class="num">1.38</td><td class="num">41</td></tr>
+      <tr class="ours"><td><b>Sound only:</b> M2 + kernel, sound playback</td><td class="num">4.08</td><td class="num"><b>2.49</b></td><td class="num">0.258</td><td class="num">0.502</td><td class="num">0.57</td><td class="num">0.85</td><td class="num">23</td></tr>
+    </table>
+    <ul class="clean tight" style="margin-top:16px">
+      <li class="small">The exact spectrum gives the gain in LSD; the sound gives the gain over time.</li>
+      <li class="small">On the 53 <b>seen</b> materials the kernel model does not help (3.47 with it, 3.39 without, not significant).</li>
+    </ul>
+  </div>
+  <div class="footer"><span>BTP evaluation · Backup</span><span class="pg"></span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Backup · final model per material</div>
+  <h2>Better than Zhan on 125 of 184 materials; the hard ones stay hard</h2>
+  <div class="body cols" style="gap:40px; grid-template-columns: 560px 1fr">
+    <div class="fig"><img src="../results/figures/fig20_final_vs_zhan.png" alt="Raw LSD per material, final model against Zhan"></div>
+    <div style="display:flex; flex-direction:column; justify-content:center">
+      <ul class="clean">
+        <li>Each dot is one material; below the diagonal means we are better</li>
+        <li>Before round 3 we were better on 99</li>
+        <li>Above 8 dB: <b>6</b> materials with our model, <b>4</b> with Zhan's. Our mean is better, our worst cases are not</li>
+        <li>"Tar" is probably mislabelled in the database. Without it the conclusions are the same</li>
+      </ul>
+    </div>
   </div>
   <div class="footer"><span>BTP evaluation · Backup</span><span class="pg"></span></div>
 </section>
@@ -848,7 +951,7 @@
 <!-- Backup: prior-work metrics ======================================== -->
 <section class="slide">
   <div class="kicker">Backup · prior-work metrics</div>
-  <h2>Every metric of Zhan and Cai that we computed, unseen materials</h2>
+  <h2>Frozen models on every metric of Zhan and Cai, unseen materials</h2>
   <div class="body">
     <table class="dense">
       <tr><th rowspan="2">Method</th><th class="num" colspan="3">Spectrogram (Zhan)</th><th class="num" colspan="3">Waveform (Zhan)</th><th class="num" colspan="2">Classifier (Cai)</th></tr>
@@ -893,6 +996,40 @@
         <li>Our models repeat exactly on the same machine</li>
       </ul>
     </div>
+  </div>
+  <div class="footer"><span>BTP evaluation · Backup</span><span class="pg"></span></div>
+</section>
+
+<!-- Learning curve ==================================================== -->
+<section class="slide">
+  <div class="kicker">Backup · data</div>
+  <h2>More training materials would probably still help</h2>
+  <div class="body cols" style="gap:36px; grid-template-columns: 1.55fr 1fr">
+    <div class="fig"><img src="../results/figures/fig15_learning_curve.png" alt="Error against the number of training materials"></div>
+    <div style="display:flex; flex-direction:column; justify-content:center">
+      <ul class="clean">
+        <li>From 94 to 125 materials the error still falls: <b>0.17 dB</b> (audio) and <b>0.10 dB</b> (audio + image), both significant</li>
+        <li>Two random subsets per point, always tested on the same unseen materials</li>
+        <li>So the amount of data still limits us</li>
+        <li>The worst 20 % of materials cause <b>42 %</b> of the level error: tar, float glass, rosewood, …</li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer"><span>BTP evaluation · Backup</span><span class="pg"></span></div>
+</section>
+
+<!-- Time-varying version ============================================== -->
+<section class="slide">
+  <div class="kicker">Backup · round 2</div>
+  <h2>Round 2's learned time course, later replaced by playing the sound</h2>
+  <div class="figwide">
+    <div class="fig"><img src="../results/figures/fig14_time_varying.png" alt="Strength over time of one typical clip: ours steady, ours time-varying, Zhan 2024, each against the real vibration"></div>
+    <div class="notes">
+      <div class="note"><b>Match to the real rise and fall</b> (mean correlation): 0.01 → <b>0.34</b>. Zhan: <b>0.47</b></div>
+      <div class="note"><b>Amount of fluctuation</b>, error: 1.41 → <b>0.80 dB</b>. Zhan: 0.76</div>
+      <div class="note"><b>Cost:</b> raw LSD 4.21 → 4.24 dB. Small, but significant</div>
+    </div>
+    <p class="small muted">Jute, audio + image model. The clip shown is the one closest to the median of all three methods, not a selected one. Post hoc.</p>
   </div>
   <div class="footer"><span>BTP evaluation · Backup</span><span class="pg"></span></div>
 </section>

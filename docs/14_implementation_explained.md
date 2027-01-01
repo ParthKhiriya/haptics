@@ -3,6 +3,8 @@
 *Written 2026-12-18 for Parth and the teammate, to prepare for the meeting with Dr. Bharadwaj.*
 *Covers everything after the dataset study (Step 1): the metrics, every coding step from Day 1 to the post-hoc round,
 the reasons behind each choice, the outcomes, and a long list of questions the panel may ask, with answers.*
+*Updated 2027-01-01 for the evaluation on 6 January: rounds 2 and 3 (C10, C11), where we stand (C12), questions Q68–Q85. Answers that
+changed carry a line starting with "Update".*
 
 This document is deliberately long and written in full sentences. It does not explain code line by line. It explains
 **what each part does, why we chose it, what the alternatives were, and what came out**, so that you can defend every
@@ -26,8 +28,10 @@ step notes (docs/05 to docs/13) are the sources, and this document ties them tog
   - C7. Day 5: image-only and audio + image models (I0, I1, AI1)
   - C8. Day 5b: re-implementing Cai et al. 2021 (B5) and the main table
   - C9. The post-hoc improvement round (P1–P5)
-  - C10. Where we stand and what comes next
-- Part D — Questions the supervisor or panel may ask, with answers (Q1–Q67)
+  - C10. Round 2: the metrics and splits of the prior papers, time-varying strength, the steel tip
+  - C11. Round 3: playing the sound, the kernel model, the final exam
+  - C12. Where we stand and what comes next
+- Part D — Questions the supervisor or panel may ask, with answers (Q1–Q85)
 - Part E — Glossary
 
 ---
@@ -72,7 +76,8 @@ So we predict the **power spectrum** of the vibration: how much energy there is 
 The spectrum is also what the skin is sensitive to: vibrotactile receptors respond to energy in frequency bands (the
 Pacinian channel peaks around 250 Hz), not to the phase of a random texture signal. To play the prediction, we generate
 random noise whose spectrum matches the predicted one (Part C2). This is the same idea as the classic texture-rendering
-work of Culbertson et al. (IEEE ToH 2014), where textures are played as filtered noise.
+work of Culbertson et al. (IEEE ToH 2014), where textures are played as filtered noise. (Since round 3 the final model filters
+the recorded sound instead of noise; the prediction is still a spectrum. See C11.)
 
 This one decision (decision D7, "spectral target") explains most of what follows: the metric is spectral (LSD), the
 model outputs spectra, and the baselines are compared as spectra.
@@ -266,6 +271,9 @@ LSD on the Welch PSD is the measure that fits our data (no alignment), our outpu
 the perceptual band. Its limitation (it ignores how the vibration changes over time) is stated openly and is the reason
 for the perceptual experiment.
 
+**Update (round 2):** the supervisor asked for these metrics too, so we computed all of them, undoing the known time offset first, and checked
+which ones can be trusted here (C10.1). LSD stays the primary metric.
+
 ## B10. The targets (S1–S5): what each one tests and why it was chosen
 
 All five were written down on 2026-12-16, before any model was trained (docs/05 D15, docs/06 §5).
@@ -295,8 +303,9 @@ for large effects (dz ≈ 0.66); a smaller effect would need about 34 people.
 an equivalence test (TOST). Why an equivalence test: "not significantly different from chance" does not prove
 "indistinguishable"; TOST tests that the accuracy lies inside a band around chance.
 
-**Status now:** S1 not met (our model ties Zhan's on raw LSD), S2 met (93 %), S3 met by the frozen rule but fragile,
-S4 and S5 wait for the experiment. Details in Part C.
+**Status now:** S1 not met (our frozen model ties Zhan's on raw LSD), S2 met (93 %), S3 met by the frozen rule but fragile,
+S4 and S5 wait for the experiment. Details in Part C. Round 3 found a model that does beat Zhan's on raw LSD, but after the test results
+were known, so it does not change S1 (Q79).
 
 ---
 
@@ -462,7 +471,8 @@ what would be played.
 
 **The known limitation, and the reason for P5.** Shaped noise is **stationary**: its strength does not rise and fall
 over the second the way real sliding does (bumps, stick-slip, speed changes). LSD cannot see this, because it averages
-over time. We checked this carefully in the post-hoc round (C9, P5).
+over time. We checked this carefully in the post-hoc round (C9, P5), and solved it in round 3 by using the sound itself as the
+carrier (C11.2).
 
 ---
 
@@ -969,29 +979,127 @@ accident of one architecture.
 
 ---
 
-## C10. Where we stand and what comes next
+## C10. Round 2: a fair check against prior work (29–30 December, docs/17, docs/18)
 
-**Done**: data pipeline with deduplication and leak-free splits; frozen metrics and statistics; simple baselines B0–B3;
-our audio model M2 (with the D6 ablation M0–M1b); re-implementations of the two prior-work methods (B4 Zhan, B5 Cai);
-image-only and audio + image models; the main table; the post-hoc round; 79 passing tests; every result reproducible
-from the scripts in `docs/07_code_guide.md`.
+After the meeting on 21 December the supervisor asked four things: compute the metrics of the prior papers, use splits like theirs,
+compare seen with unseen materials, and then do the steel tip. The teammate wrote the code. Nothing in round 2 changed S1–S3.
 
-**Objective targets**: S1 not met (tie with Zhan on raw LSD, clear win on shape); S2 met (93 %); S3 met by the frozen
-rule, fragile, and replicated post hoc.
+### C10.1 The metrics of Zhan and Cai
 
-**Next: the perceptual experiment software**, which needs the actuator details (model and datasheet, amplifier and
+- **Which metrics.** Zhan: RMSE, MAE and SSIM, on the log-mel spectrogram and on the waveform. Cai: can a classifier trained on real
+  vibrations recognise the material, and FID (we add KID, which is more reliable for small sets).
+- **Made fair first.** These metrics compare two signals point by point, so the known cutting offset between sound and vibration is undone
+  and only the overlapping part is compared. One scale per fold, from the training materials.
+- **Result for the frozen models:** Zhan's model was clearly better on the spectrogram metrics (RMSE 0.265 vs 0.352 and 0.349) and followed the strength
+  over time much better (correlation 0.47 vs 0.01). We reported this openly.
+- **Can the metrics be trusted?** A useful metric must rank another real recording above a wrong material. Waveform RMSE fails a simple test: pure
+  silence gets the best score. Spectrogram RMSE passes.
+- About half of Zhan's spectrogram lead came from the random noise we played. That observation is what led to round 3.
+
+### C10.2 Their kind of split
+
+- **Seen vs unseen** on the same 53 materials and the same recordings: a new material costs M2 0.63 dB and AI1 0.72 dB. About 0.15 dB of this comes only from more
+  training materials in the seen test.
+- **A leaking random split** (parts of one recording in both training and test) makes Zhan's model look like 2.92 instead of 4.44 dB, and M2 like 2.77
+  instead of 4.35. We show this as an illustration and never as a result.
+- **Zhan's training is not repeatable**: five identical fits on the seen split gave 3.87 ± 0.21 dB, because one GPU operation has no repeatable version.
+
+### C10.3 Improvements and the steel tip
+
+- Tap sound as an extra input: worse on validation, not adopted.
+- A network that predicts the strength over time: correlation 0.01 → 0.34 at a cost of 0.03 dB raw LSD. Adopted, later replaced by round 3.
+- Steel tip: the sound and vibration files are not coupled at any offset, so the models are trained at the material level. Unseen materials: AI1 5.52,
+  M1 5.95, Zhan (trained on random pairs within a material) 6.31 dB.
+
+---
+
+## C11. Round 3: the final model (1 January 2027, docs/19, docs/20)
+
+### C11.1 Why another round, and the rules
+
+Round 2 showed two weaknesses: our output had no realistic course over time, and validation scores had been too optimistic (early stopping used the
+same materials that were scored). The rules were written down before the runs:
+- selection only on validation materials, and never on materials that had decided when to stop a network;
+- a candidate needs at least 0.05 dB on average and a gain on both validation sets;
+- everything committed before **one** test run, then **one** exam on 15 materials nobody had used.
+
+### C11.2 Step 1: play the sound itself (no training)
+
+**The idea (source and filter).** In speech, the vocal cords make a raw sound and the mouth filters it. Here the recorded contact sound is the raw
+signal, and our predicted spectrum is the filter.
+1. The sound is brought to 3 kHz, the rate of the vibration.
+2. It is cut into short windows (85 ms, every 10 ms). In every frequency band its *average* strength is replaced by the predicted one. Its rise and
+   fall around that average is kept to 60 %.
+3. A few Griffin-Lim steps turn the changed windows back into a clean signal.
+4. A fixed filter makes the final spectrum equal to the prediction, exactly.
+
+**What each part gives:**
+- **The exact spectrum gives the raw-LSD gain** (4.21 → 4.09 dB). Filtered noise misses its target by about 1 dB in a single clip. Noise with an exact spectrum
+  gets the same raw LSD as the sound carrier (3.94 both for the final model).
+- **The sound gives the timing:** correlation with the real rise and fall 0.01 → 0.57, spectrogram RMSE 0.349 → 0.258, and the whole set looks more like real
+  recordings (KID 84 → 23).
+- **Control:** with the sound of a wrong material the correlation is 0.01. So the right sound matters.
+- It works for any spectrum model. Zhan's improves too (4.44 → 4.32), so we always report Zhan's model both ways.
+
+### C11.3 Step 2: a second opinion (the kernel model)
+
+- **Kernel ridge regression** is a classical method: the prediction for a new sound is a weighted mix of the training spectra, where similar sounds get more
+  weight. Similarity is measured on three descriptions: simple log-mel statistics, features of a pretrained audio network (AST), and the photo features.
+- It trains in seconds on the CPU and needs no stopping set, so it can also use the validation materials.
+- The final spectrum is the plain average of AI1 and the kernel model. Equal weights, fixed in advance.
+- Gain on test: −0.15 dB, CI [−0.22, −0.08]. Alone, each gets 4.09 (AI1) and 4.02 (kernel); together 3.94. They miss many of the same materials
+  (correlation of errors 0.85), but not by the same amount, so averaging removes part of the error.
+
+### C11.4 What was rejected
+
+- **AI2**, a network with a second output for the time course: no gain over AI1 on validation (4.18 / 4.44 against 4.16 / 4.47). Rejected by the fixed rule.
+- Variants of AI2 (another loss, speeding clips up and down) could not be chosen, because the rule asked for AI2 first. One of them, with the kernel model, was 0.09 dB
+  better than our choice on validation. It is the first thing to try after the evaluation. We did not change the rule afterwards.
+
+### C11.5 Results
+
+| Unseen materials (184) | raw LSD | shape LSD | spectrogram RMSE | SSIM | correlation over time | fluctuation error |
+|---|---|---|---|---|---|---|
+| **Final model** (AI1 + kernel, sound carrier) | **3.94** | 2.52 | **0.255** | 0.522 | **0.57** | 0.86 |
+| Sound-only version (M2 + kernel) | 4.08 | **2.49** | 0.258 | 0.502 | **0.57** | 0.85 |
+| Zhan, as published | 4.44 | 2.90 | 0.265 | 0.514 | 0.47 | **0.76** |
+| Zhan with our playback | 4.32 | 2.77 | 0.261 | 0.509 | **0.57** | 0.86 |
+| Another real recording | 3.99 | 2.60 | 0.312 | 0.447 | 0.02 | 1.03 |
+
+- **Main question, fixed in advance:** the final model is better than Zhan as published by 0.50 dB (p = 6e-8) and than Zhan with our playback by 0.38 dB (p = 3e-5). The
+  sound-only version is better by 0.36 and 0.24 dB (p = 2e-6, 4e-4).
+- SSIM is a tie. Zhan as published is better on fluctuation error.
+- **Exam, 15 new materials:** 3.71 vs 4.45 dB, better on 10 of 15, p = 0.11: same direction, not confirmed.
+- **Steel tip, unseen:** 5.29 vs 6.31 dB (p = 1e-8). Most of this lead was there in round 2. Seen steel materials (20): Zhan is ahead, 4.62 vs 5.25 (n.s.).
+- **Seen materials, finger (53):** the kernel model does not help there (3.47 vs 3.39 without it, n.s.).
+
+---
+
+## C12. Where we stand and what comes next
+
+**Done**: data pipeline with deduplication and leak-free splits; frozen metrics and statistics; baselines B0–B3; our models M2, I1 and AI1;
+re-implementations of Zhan (B4) and Cai (B5); the main table; three improvement rounds; the metrics and splits of the prior papers; the steel tip; an exam on
+15 new materials; 137 automatic tests; every result reproducible from the scripts.
+
+**Objective targets (frozen models)**: S1 not met (tie with Zhan on raw LSD, clear win on shape); S2 met (93 %); S3 met by the frozen
+rule, fragile, and replicated post hoc. **Post hoc:** the final model of round 3 beats Zhan on raw LSD.
+
+**Next: the perceptual experiment** (7–20 January). Its software still needs the actuator details (model and datasheet, amplifier and
 sound card, accelerometer or DAQ for calibration, how participants touch it, masking headphones). It will:
-- generate out-of-fold stimuli for about 10 materials spanning the classes and the level range;
+- use stimuli for about 10 materials spanning the classes and the level range, each from a model that never saw the material;
 - equalise the actuator (a fixed filter from its measured frequency response), apply the same processing and one
   global gain to every stimulus (real ones included), keeping relative levels (D17);
 - run the MUSHRA-style similarity task (real reference; hidden reference; low anchor; ours, B4, B2, B0) and a short
   discrimination block; randomise, log, and analyse (Friedman, Wilcoxon with Holm, dz; TOST for S5).
+- Suggested extra condition (to be decided by Parth and the supervisor): the same predicted spectrum played with the sound and with noise. It is the
+  only way to learn whether people feel the timing.
 
 ---
 
 # Part D — Questions the supervisor or panel may ask, with answers
 
 **⭐ Marked for revision (Parth, 2026-12-20):** Q1, Q2, Q5, Q7, Q8, Q9, Q16, Q17, Q22, Q23, Q37, Q45, Q52, Q53.
+**New and likely on 6 January (suggested by Claude, 2027-01-01):** Q68, Q74, Q76, Q78, Q79, Q80, Q81, Q83.
 
 The answers are written so you can say them in your own words. Numbers are from the unseen-material test unless stated.
 
@@ -1009,6 +1117,9 @@ It is random noise whose spectrum, and therefore whose perceived roughness, freq
 predicted from the sound. Real sliding vibrations are themselves noise-like; two real strokes on the same material
 never have the same waveform either. What is lost is the slow rise and fall of strength over time; we measured this
 (P5) and have a modulation method ready to test perceptually.
+
+**Update (round 3):** the final model no longer plays noise. It filters the recorded sound to the predicted spectrum, so the strength rises and
+falls with the real stroke (correlation 0.57 instead of 0.01). See C11.2 and Q74.
 
 **Q3. Why 20–1000 Hz?**
 It is the usual vibrotactile range: below 20 Hz a 1 s clip has little resolution and contains hand motion; above
@@ -1082,6 +1193,8 @@ SSIM and PCC need time alignment, which we do not have. FID and LPIPS measure wh
 spectrograms as an image, using networks trained on photos; they do not measure whether the energy at each frequency
 is right, and they depend on sample size. LSD needs no alignment, is in physical units (dB), and is standard in audio.
 We also re-ran prior work on our metric instead of comparing with their published numbers.
+
+**Update (round 2):** we now report their metrics too, after undoing the time offset, and say which of them can be trusted here (C10.1, Q68, Q69).
 
 **Q15. Does a lower LSD mean it will feel more similar?**
 Not necessarily, and we say so. LSD only compares average spectra; it ignores how the vibration changes over time.
@@ -1248,6 +1361,8 @@ Real sliding vibration rises and falls in strength over the second about twice a
 realistic fluctuation following the sound. LSD cannot judge it (it averages over time), so it needs a perceptual decision:
 a pilot on the actuator or an extra experiment condition.
 
+**Update (round 3):** replaced by playing the sound itself (C11.2). The perceptual question is the same.
+
 ## D9. The experiment and the paper
 
 **Q48. Why keep the predicted level in the stimuli instead of equalising intensity?**
@@ -1270,6 +1385,9 @@ stricter protocol. We tie it on raw LSD, beat it clearly on spectral shape, with
 beat every simple baseline by a wide margin. Audio + image beats both prior-work methods. The human experiment decides
 between our model and Zhan's.
 
+**Update (round 3):** the final model, and also its sound-only version, now beat Zhan's model on raw LSD. This came after the first test, so we report it as
+post hoc and S1 stays "not met" (Q79).
+
 **⭐ Q52. What is new in this work compared with prior papers?**
 (1) The first audio + image → vibration result on unseen materials, with a modality ablation. (2) A stricter protocol
 than prior work: 184 materials instead of 9, unseen-material cross-validation, leak checks, prior work re-run on the same
@@ -1277,15 +1395,23 @@ split, targets frozen in advance. (3) Data-quality findings on LMT-184 and LMT-1
 instances, a per-instance audio lag that is a cutting error, a leaking official 108 split). (4) Evidence that a small
 model matches a large published one, and that data, not size, is the limit.
 
+**Update (rounds 2, 3):** (5) A playback that turns any predicted spectrum into a vibration with realistic timing, without training. (6) A check of which
+published metrics work on texture vibrations: silence wins waveform RMSE.
+
 **⭐ Q53. What are the limitations?**
 One dataset; bare-finger sliding only; 1 s clips; free-hand recordings with uncontrolled speed and force; LSD ignores
 temporal structure; stationary shaped noise lacks real fluctuation (P5); the image is per material, not per recording;
 passive touch in the experiment differs from the active stroke of the recording.
 
+**Update (round 3):** the timing problem is largely solved on paper, but not tested on people. New limits: the improvement is post hoc and only supported, not
+confirmed, by the 15-material exam; in live use the microphone would also pick up room noise, which we have not tested.
+
 **Q54. If you had more time, what would you do next?**
 Test the envelope modulation perceptually; try a conditional generative model for stroke-to-stroke variation; add the
 steel-tip condition and taps; test on LMT-69 or LMT-108 across datasets; find better cues for the vibration level, the
 main remaining error.
+
+**Update:** the steel tip and the tap sound were done in round 2. First in line now: the AI2 variant with speed augmentation (C11.4), and a test with background noise.
 
 ## D10. Doubts raised while reading (added 2026-12-20)
 
@@ -1481,6 +1607,94 @@ used for early stopping, so part of the 0.11 dB was luck on those materials. The
 and it said "no real gain", so the frozen M2 / AI1 remain the models for the stimuli. This is a point in our favour:
 the protocol caught an improvement that was not real (see also Q46).
 
+## D12. Round 2: metrics and splits of the prior papers (added 2027-01-01)
+
+**Q68. How do you do on the metrics of Zhan and Cai?**
+With the frozen models we were clearly behind Zhan on the spectrogram metrics (RMSE 0.35 vs 0.265). With the final model we are slightly ahead on RMSE (0.255 vs 0.265,
+p = 2.5e-5), level on SSIM (0.52 vs 0.51), and behind on the amount of fluctuation (0.86 vs 0.76 dB). On Cai's classifier nobody succeeds: 2 % of our outputs and 4 % of Zhan's are
+recognised as the right material, against 59 % of real recordings.
+
+**Q69. Why do you say waveform RMSE is not valid?**
+It compares the signals sample by sample. Two recordings of the same surface never have their peaks at the same instant, so they look unrelated, and then the
+quietest output has the smallest error. Pure silence scores 0.110, better than every model and better than a real recording (0.154). A metric that silence wins cannot rank
+vibrations.
+
+**Q70. How much harder is a new material than a known one?**
+For the frozen models 0.63 dB (M2) and 0.72 dB (AI1), for the final model 0.61 dB, measured on the same 53 materials and the same recordings. About 0.15 dB of that is only the effect of more
+training materials.
+
+**Q71. Why not use the same random split as the papers?**
+Because it leaks. Many recordings in this database overlap, so a random split puts parts of one recording into training and test. We measured it: scores look 1.2–1.6 dB better.
+That measures memory. We show it once, as a warning.
+
+**Q72. Why does Zhan's model give a different number every time?**
+One operation in the network (reflection padding) has no repeatable version on the GPU in PyTorch. Same seed, same start, slightly different gradients. The average over 184
+unseen materials hardly moves (4.43 and 4.44), but on the 53 seen materials five runs gave 3.64 to 4.17 dB. So we claim no win over Zhan on seen materials.
+
+**Q73. What did the steel tip show?**
+The approach also works for a tool. On 184 unseen materials the final model gets 5.29 dB, Zhan 6.31 (p = 1e-8). Nothing was chosen on steel data. Limits: sound and vibration of the steel
+tip were not recorded in step, so timing cannot be judged; on the 20 seen steel materials Zhan's model is ahead (4.62 vs 5.25, not significant; significantly better than our
+sound-only version, 5.62).
+
+## D13. Round 3: the final model (added 2027-01-01)
+
+**Q74. You play back the recorded sound. Isn't that cheating?**
+No, for three reasons.
+- The sound is the *input* of the task. The system is allowed to use it; the real vibration is never used.
+- The sound alone is not the vibration. Shifting the sound into the tactile range by rules (B0) gives 23 dB, and the sound filtered to the *average* spectrum (global mean) gives 6.75 dB. With our predicted
+  spectrum it gives 3.94. The prediction is what makes it right.
+- Zhan's model also gets its timing from the sound: its input is the sound's spectrogram, frame by frame.
+
+**Q75. How does the playback work, in one minute?**
+Like a voice: the vocal cords make a raw sound, the mouth shapes it. The recorded sound is our raw signal. We cut it into short windows, replace its average
+strength in every frequency band by the predicted one, keep 60 % of its rise and fall, and put it together again. A last filter makes the spectrum exactly the predicted one.
+The model decides which frequencies and how strong; the sound decides when.
+
+**Q76. Why does Zhan's model get your playback too?**
+To be fair. Otherwise one could say that our advantage is only the playback. With it, Zhan's model improves from 4.44 to 4.32 dB, and we are still 0.38 dB better. So the better spectrum
+is our model's own contribution, and the timing is the contribution of the playback.
+
+**Q77. What is the kernel model, and why does averaging help?**
+A classical regression: the prediction for a new sound is a weighted mix of training spectra, with more weight for similar sounds and photos. It learns in a different way from
+the neural network, so its errors differ in size even where both miss the same materials. Averaging two such predictions removes part of the error: 4.09 and 4.02 alone, 3.94 together.
+
+**Q78. 3.94 dB is lower than the 3.99 dB of another real recording. Is your output better than real?**
+No. A single real recording has its own random deviation from the material's average. A prediction close to the average avoids that, so it can score lower without being more real. The average of the
+material's own recordings would reach 3.72 dB. The difference between 3.94 and 3.99 is not significant, and a classifier still recognises real recordings (59 %) and not ours (2 %).
+
+**Q79. So is S1 met now?**
+No. S1 was a promise about the models frozen in December, tested once: 4.34 vs 4.43, p = 0.074. Round 3 was designed after seeing those results, so we call it post hoc. The
+sound-only version of round 3 does beat Zhan on raw LSD (4.08 vs 4.44, p = 2e-6), and we report that next to S1, not instead of it.
+
+**Q80. You had seen the test results before round 3. How do we know you did not tune to the test set?**
+We cannot remove that doubt completely, and we say so. What we did against it:
+- all choices on validation materials, with rules written down and committed before the test run;
+- one test run only, every number reported, also the ones we lose;
+- an exam on 15 materials that no model and no decision had used. It points the same way (0.74 dB), but 15 materials are too few for significance.
+
+**Q81. Why is the exam not significant although the difference is larger than in the test?**
+Significance depends on the size of the difference, on how much it varies, and on the number of materials. The difference is 0.74 dB, but single materials range from −2.8 to +1.3 dB, and there are only 15. Ours is
+better on 10 and worse on 5 (most on PET and porcelain). The test fixed in advance gives p = 0.11. The 95 % interval of the mean excludes 0 ([−1.34, −0.13]), but we do not switch to another
+judge after seeing the result.
+
+**Q82. Why does the kernel model not help on known materials?**
+It is a smooth average over similar materials. For a new material that is a good guess. For a known material the network has learned that material itself, and mixing in an average pulls the
+prediction away from it (finger 3.39 → 3.47, steel 4.71 → 5.25; neither is significant).
+
+**Q83. Where is Zhan's model still better?**
+- Amount of fluctuation: 0.76 vs 0.86 dB error.
+- Worst cases: 4 materials above 8 dB, ours 6.
+- SPQI: slightly better with our playback on the finger, and in both versions on the steel tip.
+- Steel tip: spectrogram RMSE as published (0.309 vs 0.319), and the 20 seen materials.
+
+**Q84. Would this work live, on a device?**
+In principle yes: in live use the sound and the vibration happen at the same moment, which is what the playback needs. Not tested: the delay (our code works on finished 1 s clips) and background noise
+in the microphone.
+
+**Q85. Which version goes into the experiment?**
+Not decided yet (Parth and the supervisor). Suggestion: the final model as "ours", Zhan's model as published, and the same predicted spectrum played with noise as an extra condition. Only that
+comparison shows whether people feel the timing.
+
 ---
 
 # Part E — Glossary
@@ -1490,6 +1704,7 @@ the protocol caught an improvement that was not real (see also Q46).
 - **Aligned pair**: a sound and a vibration from the same stroke, after undoing the per-instance time lag.
 - **AST**: Audio Spectrogram Transformer, a pretrained audio network (AudioSet).
 - **Bootstrap CI**: a confidence interval made by resampling the data with replacement many times.
+- **Carrier**: the raw signal that is filtered to the predicted spectrum: noise until round 2, the recorded sound since round 3.
 - **Ceiling / floor**: the best and worst realistic references (another real recording of the same material / of a
   random other material).
 - **Closed gap**: position between floor (0 %) and ceiling (100 %).
@@ -1500,8 +1715,11 @@ the protocol caught an improvement that was not real (see also Q46).
 - **Early stopping**: stop training when the validation error stops improving; keep the best epoch.
 - **Ensemble**: average of several networks trained with different seeds.
 - **Envelope**: the slowly varying strength of a signal over time.
+- **Envelope correlation**: does the strength of the output rise and fall together with the real one? 1 = perfectly, 0 = not at all.
 - **Griffin-Lim**: an algorithm that recovers a waveform from a magnitude spectrogram by estimating a consistent phase.
 - **Holm correction**: adjustment of p-values for several tests at once.
+- **Kernel ridge regression**: a prediction made as a weighted mix of training examples, with more weight for similar ones.
+- **KID**: how different a whole set of generated spectrograms looks from a set of real ones (lower is better; 0 = no difference).
 - **Level**: the overall strength (energy) of a vibration in 20–1000 Hz, in dB.
 - **Log-mel spectrogram**: a time–frequency picture of sound on the perceptual mel frequency scale, in dB.
 - **LSD (raw / shape)**: root-mean-square dB difference between two spectra (with / without the overall level).

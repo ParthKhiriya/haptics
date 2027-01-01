@@ -1,14 +1,26 @@
-# 12 — What we did and what we got, in plain words (2026-12-18)
+# 12 — What we did and what we got, in plain words
 
-*For readers who know the plan (docs/05, docs/06) but not the code. Numbers: `results/main_table.md`.*
+*Written 2026-12-18, updated 2027-01-01 with rounds 2 and 3. For readers who know the plan (docs/05, docs/06) but not the code.*
+*Numbers: `results/main_table.md` (§1–5), docs/18 (round 2), docs/20 (round 3).*
+
+## 0. The whole project in six lines
+
+- **Task:** from the sound of a finger on a material (and a photo), make the vibration, for materials the model never saw.
+- **Frozen models (December):** sound only 4.34 dB, sound + photo 4.21 dB. Best published method (Zhan 2024), re-trained on our data: 4.43 dB.
+- **Final model (round 3, January):** **3.94 dB** with the photo, **4.08 dB** with sound only. Zhan: 4.44, or 4.32 with our playback. Ours is clearly better on 184
+  unseen materials.
+- **How:** the same network as before, averaged with a simple second model, and the *recorded sound itself* is played after filtering it to the
+  predicted spectrum.
+- **Honest limits:** found after the first test (post hoc); not significant on 15 extra materials; Zhan is still better on some measures.
+- **Open:** do people feel it? Only the experiment can tell.
 
 ## 1. The test in one paragraph
 
 - Task: hear the sound of a finger sliding on a material (or see a photo of it) → produce the vibration a finger would feel.
 - **Every test is on materials the model never saw** (5-fold split by material: train on ~147, test on the other ~37,
   repeat 5 times so all 184 are tested once).
-- Output: the model predicts the vibration **spectrum** (how strong each frequency is, 20–1000 Hz). We play it as
-  noise shaped to that spectrum (decision D8).
+- Output: the model predicts the vibration **spectrum** (how strong each frequency is, 20–1000 Hz). The frozen models play it as
+  noise shaped to that spectrum (decision D8); the final model plays the filtered sound instead (§7).
 - Score: **LSD** = average dB difference between the generated and the real spectrum. **Lower is better.**
   - **Raw LSD**: includes overall strength (loudness of the vibration).
   - **Shape LSD**: strength removed; only "which frequencies, relative to each other".
@@ -26,6 +38,8 @@
   So 93 % does **not** mean "almost as good as real". That is why the human test (S4) matters.
 
 ## 3. The targets (frozen before coding) and the outcome
+
+*Judged with the frozen models. Rounds 2 and 3 came later and do not change this table.*
 
 | # | Target | Why it matters | Result | |
 |---|---|---|---|---|
@@ -46,7 +60,7 @@
 - the gain comes from a few materials where audio fails badly (tar 20 → 16 dB, iroko 8.9 → 5.5, rosewood 10.6 → 7.7).
 - Meaning: the photo mostly helps guess the **overall strength** when the sound is misleading.
 
-## 4. The main table, simplified (unseen materials)
+## 4. The main table, simplified (unseen materials, frozen models)
 
 | Method | What it is | Raw ↓ | Shape ↓ |
 |---|---|---|---|
@@ -63,7 +77,7 @@
 Extra test planned in docs/06 §3, "does fusion beat the best prior work?": **yes**, audio + image beats Zhan
 (p = 0.015, small effect) and Cai (p = 1e-19).
 
-## 5. What the numbers tell us
+## 5. What the numbers tell us (frozen models)
 
 1. **Learning from sound works on unseen materials**: ours is far better than every simple method, including the industry
    default B0 and copying the nearest example.
@@ -74,24 +88,62 @@ Extra test planned in docs/06 §3, "does fusion beat the best prior work?": **ye
 4. **Images help a little**, mainly on level, on materials where the sound misleads.
 5. **Zhan's model and ours are equally good on raw LSD.** People will decide between them (S4).
 
-## 6. Is this good enough for WHC?
+## 6. Round 2 (29–30 December): a fair check against prior work
+
+- **Their metrics.** On Zhan's spectrogram metrics, Zhan's model was clearly better than our frozen models (RMSE 0.265 vs 0.35). Reason: our output was
+  steady noise, Zhan's follows the sound over time.
+- **Not every published metric works.** On waveform RMSE, pure silence wins. We say which metrics can be trusted.
+- **Known vs new materials.** A new material costs our models about 0.7 dB.
+- **Leaking splits.** With a random split like in the papers, our scores would look about 1.5 dB better. That is memory, not skill.
+- **Zhan's model is not repeatable:** five identical trainings gave 3.64 to 4.17 dB on known materials.
+
+## 7. Round 3 (1 January): the final model
+
+**Two changes, no new neural network:**
+
+1. **Play the sound itself.** Before: noise with the right spectrum, but random timing. Now: the recorded sound is filtered until it has exactly the
+   predicted spectrum. The model decides *which frequencies and how strong*, the sound decides *when*.
+2. **A second opinion.** A simple classical model (kernel ridge regression on sound and photo features) predicts the spectrum too; we
+   average it with our network. The two make partly different mistakes.
+
+**Result on the 184 unseen materials** (one test run, code committed before):
+
+| | Raw LSD ↓ | Spectrogram RMSE ↓ | SSIM ↑ | Follows strength over time ↑ | Fluctuation error ↓ |
+|---|---|---|---|---|---|
+| **Final model** | **3.94** | **0.255** | 0.52 | **0.57** | 0.86 |
+| Sound-only version | 4.08 | 0.258 | 0.50 | 0.57 | 0.85 |
+| Zhan, as published | 4.44 | 0.265 | 0.51 | 0.47 | **0.76** |
+| Zhan with our playback | 4.32 | 0.261 | 0.51 | 0.57 | 0.86 |
+| Ours before round 3 | 4.21 | 0.349 | 0.25 | 0.01 | 1.41 |
+
+- Better than Zhan on raw LSD on 125 of 184 materials (p = 6e-8), also when Zhan gets our playback (p = 3e-5), and with sound only.
+- SSIM is a tie. Zhan as published is still better on the amount of fluctuation.
+- The better timing comes from the playback: every method gets it.
+
+**Final exam, 15 materials nobody had used:** 3.71 vs 4.45 dB, better on 10 of 15, but **not significant** (p = 0.11). Same direction, not a proof.
+
+**Steel tip, 184 unseen materials:** 5.29 vs 6.31 dB (p = 1e-8), nothing chosen on steel data. Most of this lead was there before round 3. On the 20 *known*
+steel materials, Zhan is ahead.
+
+## 8. Is this good enough for WHC?
 
 **Strengths**
-- Stricter protocol than any prior paper in this line: unseen materials, 184 materials instead of 9, prior work re-run
-  on the same split, targets frozen before training, honest reporting of misses.
-- First audio + image → vibration result on unseen materials; it beats both prior-work methods.
-- Data-quality findings (overlapping and sign-flipped instances, leaking official 108 split) are useful to the community.
+- Stricter protocol than prior papers in this line: unseen materials, 184 materials instead of 9, prior work re-run on the same split,
+  targets frozen before training, honest reporting of misses.
+- First audio + image → vibration result on unseen materials that we know of.
+- A clear advantage over the best prior method on the main metric (0.50 dB, or 0.38 dB with the same playback), also with sound only.
+- A simple playback idea that helps every spectrum model, including Zhan's.
+- Data-quality and metric findings (overlapping recordings, leaking splits, metrics that silence wins) are useful to others.
 
 **Weaknesses**
-- Margins over the strongest prior work are small (0.1–0.2 dB). S1 failed.
-- The image gain is small and fragile.
-- LSD only checks the average spectrum; our output is stationary shaped noise, without the bumps and changes over time
-  of real sliding.
-- One dataset, bare-finger sliding, 1 s clips.
+- The frozen S1 failed, and the improvement is post hoc. The exam points the same way, but is too small to confirm it.
+- The gain from the photo is small.
+- A few materials are still missed badly (6 above 8 dB, Zhan 4).
+- One dataset, 1 s clips, free-hand recordings.
+- No objective metric shows that people feel the difference.
 
 **Verdict**
-- Objective results: **solid and defensible, but modest**. On their own they would make a weak WHC paper.
-- WHC is a haptics conference: **the human experiment carries the paper**. If people rate ours closer to real than B0
-  and retrieval, and at least as close as Zhan's, it is a credible submission. If people can't tell ours from Zhan's,
-  the "same quality, 15× smaller, plus images" story still holds, but is weaker.
-- Most important now: a careful perceptual experiment (good actuator equalisation, masking noise, enough participants).
+- Objective results: **solid and defensible**, clearly better than in December.
+- WHC is a haptics conference: **the human experiment carries the paper.** Most important now: the actuator, its equalisation, masking noise,
+  enough participants.
+- Suggested question for the experiment: does the sound-driven playback feel more real than the same spectrum played as noise?

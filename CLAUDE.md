@@ -202,9 +202,11 @@ ambitious one that is not finished.
        - Unseen, raw LSD: final **5.29**, sound-only 5.60, B4 6.31 as published / 6.19 with our playback (p_holm 1e-8 / 1e-7). Most of the lead
          was there in round 2 (AI1 5.52). Kernel step −0.12, not significant. B4 better on spectrogram RMSE and SPQI.
        - Seen (20 materials): B4 4.62 / 4.52 is ahead of the final model (5.25, n.s.) and of sound-only (5.62, significant).
-     - Still open before the freeze: figures, docs 12 / 14 / 15, slides, full test suite.
-   - **Next:** Parth / supervisor decide whether the time-varying AI1 goes into the experiment → update docs/12, 14, 15 →
-     freeze for 01-06. Experiment software in parallel (teammate); still needs the actuator details from Parth.
+     - **Figures, docs and slides updated (2027-01-01):** figs. 17–22 (`analysis/step5_round3/make_figures.py`), docs 12, 14 (C10–C12, Q68–Q85) and 15 (figs. 11–22),
+       deck with a part on the final model (47 slides, 39 of them before the backup; S2 on the slides corrected to ≤ 6.11 dB).
+       Zhan has 4 materials above 8 dB, our final model 6: our mean is better, the worst cases are not.
+   - **Next:** Parth checks the slides → code freeze 01-03 → rehearsal. Parth / supervisor decide which model goes into the experiment (suggestion: the
+     final model, plus the same spectrum played with noise). Experiment software in parallel (teammate); still needs the actuator details from Parth.
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
 

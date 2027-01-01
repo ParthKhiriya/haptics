@@ -60,7 +60,7 @@ Lower is better for LSD, RMSE, KID; higher for SSIM and correlation.
 - **Close to a real recording on raw LSD** (3.94 vs 3.99, no significant difference) does not mean "as good as real". A prediction close
   to the average has an advantage over a single recording; the average of the material's own recordings would reach 3.72 dB.
 - **The classifier does not recognise our output:** 2 % top-1 (Zhan 4 %, real recordings 59 %).
-- **Large errors remain:** 6 materials above 8 dB (8 before).
+- **Large errors remain:** 6 materials above 8 dB (8 before). Zhan has only 4: our mean is better, our worst cases are not.
 - The 184 test materials had been scored in earlier rounds, and those results motivated round 3. That is why the exam in §5 exists.
 
 ---
@@ -180,5 +180,6 @@ the experiment can show the last one.
 
 ## 8. Open until the code freeze (3 January, end of day)
 
-- Figures, docs 12, 14, 15 and the slides with these results.
-- Full test suite once more before the freeze.
+- Done on 2027-01-01: figures 17–22, docs 12, 14, 15 and the slides with these results; full test suite.
+- Parth and the supervisor: which of our models goes into the experiment, and whether the same spectrum played with noise is an extra condition.
+- Actuator details for the experiment software.
