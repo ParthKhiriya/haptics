@@ -60,6 +60,7 @@ helper for the whole project**. Concretely:
 | ~~2026-12-20 → 2027-01-05~~ | ~~Human perceptual experiment~~ — **moved after the BTP evaluation** (supervisor, 2026-12-21) |
 | 2026-12-22 → 2027-01-05 | **Improve the software as much as possible** (supervisor's priority); plan in `docs/16_meeting_2026-12-21_plan.md` |
 | 2027-01-07 → ≈ 01-20 | Human perceptual experiment (software and stimuli must be ready by 01-06) |
+| **2027-01-03 EOD** | **Final code frozen** (Parth, 2027-01-01); 01-04/05 for slides and rehearsal only |
 | **2027-01-06** | **BTP evaluation** — demo whole project + objective results to the professor panel (no experiment results yet) |
 | **2027-01-29** | **World Haptics Conference paper deadline** |
 
@@ -180,6 +181,15 @@ ambitious one that is not finished.
      - Metric check (docs/18 §6): silence wins waveform RMSE; about half of B4's spectrogram-RMSE lead comes from our noise texture.
        `analysis/step4_round2/` holds this check, the B4 refits and the figure script (figs. 11–16).
    - **2027-01-01:** deck updated for the 01-06 evaluation (39 slides, same source and build command; the 12-21 version is in git).
+   - **Round 3 plan (2027-01-01, `docs/19_round3_plan.md`, waiting for Parth's OK). Code freeze 2027-01-03 EOD (Parth).** Validation pilots only:
+     - Playing the **sound itself as the carrier**, filtered to AI1's spectrum (exact match, 0–1500 Hz, 60 % of its fluctuation): raw LSD
+       3.92 → 3.78, spectrogram RMSE 0.335 → 0.246 (B4 0.256), envelope correlation 0.55 (B4 0.47); wrong sound: 0.01. No training.
+       The same playback also helps B4 (4.17 / 0.250 / 0.56): always report both versions of B4.
+     - Validation was optimistic because early stopping used the scored materials → never again stop on the materials that are scored.
+     - Scored honestly, averaging the network with a kernel ridge model on log-mel + AST (+ photo) gains 0.14 (0.21) dB on validation, both
+       splits; gain over AI1 itself still open. Different stopping folds per network and training on the 15 extras: no clear gain.
+     - 15 complete materials outside the official 184 (no shared recordings) → untouched final exam. Tar (C3_S1_M21) has the same
+       recordings as the extra "polyaramids" (C3_S1_M20): one label is wrong.
    - **Next:** Parth / supervisor decide whether the time-varying AI1 goes into the experiment → update docs/12, 14, 15 →
      freeze for 01-06. Experiment software in parallel (teammate); still needs the actuator details from Parth.
 
