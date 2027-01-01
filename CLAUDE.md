@@ -177,7 +177,10 @@ ambitious one that is not finished.
      - Tap sound not adopted. Time-varying strength adopted (post hoc): envelope correlation 0.01 → 0.34, LSD +0.03 dB.
      - Steel tip, unseen: AI1 5.52, M1 5.95, B4 6.31, B1 7.80.
      - Editing any file in `scripts/v2/` or `src/haptics/v2/` makes `run_all.py` repeat its steps (saved folds are reused).
-   - **Next:** Parth / supervisor decide whether the time-varying AI1 goes into the experiment → update slides and docs/12, 14 →
+     - Metric check (docs/18 §6): silence wins waveform RMSE; about half of B4's spectrogram-RMSE lead comes from our noise texture.
+       `analysis/step4_round2/` holds this check, the B4 refits and the figure script (figs. 11–16).
+   - **2027-01-01:** deck updated for the 01-06 evaluation (39 slides, same source and build command; the 12-21 version is in git).
+   - **Next:** Parth / supervisor decide whether the time-varying AI1 goes into the experiment → update docs/12, 14, 15 →
      freeze for 01-06. Experiment software in parallel (teammate); still needs the actuator details from Parth.
 
 Update the "CURRENT STEP" marker and add outcomes here as steps complete.
