@@ -27,7 +27,7 @@ from haptics.temporal import _detrend, frame_db, overlap
 
 L_RANGE = 2.0                                   # data range of [-1, 1]
 C1, C2 = (0.01 * L_RANGE) ** 2, (0.03 * L_RANGE) ** 2
-SOUND_TIME = ("B0-", "B4-", "TV-")              # name prefixes of methods whose output follows the sound's clock
+SOUND_TIME = ("B0-", "B4-", "TV-", "S-")        # name prefixes of methods whose output follows the sound's clock (S- = round 3)
 
 PAIRED = ("lms_rmse", "lms_mae", "lms_ssim", "lms_ssim_win", "wav_rmse", "wav_mae", "wav_ssim", "st_sim", "spqi")
 HIGHER_IS_BETTER = {"lms_ssim", "lms_ssim_win", "wav_ssim", "st_sim", "spqi", "env_r", "clf_top1", "clf_top5", "cat_acc"}

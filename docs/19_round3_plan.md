@@ -1,6 +1,6 @@
 # 19 — Round 3: the last improvement round
 
-*Written 2027-01-01. **Code freeze: 2027-01-03, end of day.** BTP evaluation: 2027-01-06. Status: **plan, waiting for Parth's OK**.*
+*Written 2027-01-01. **Code freeze: 2027-01-03, end of day.** BTP evaluation: 2027-01-06. Status: **approved by Parth 2027-01-01, running**.*
 
 All numbers in §1–2 are **pilots on validation materials**. No test material was scored. They show what is worth building; they
 are not results. S1 (not met), S2 (met) and S3 (met, fragile) do not change, and everything in this round is post hoc.
@@ -113,8 +113,9 @@ the photo; the gain over AI1 itself still has to be measured (W3b).
 
 - 9 plastics, 3 ceramics, 3 stones. We have worked on the 184 for weeks; a professor can fairly ask whether we tuned to them.
 - Train AI2, M2 and B4 on all 184, run **once** on the 15.
-- Photos: 12 of the 15 have the close-up photo. First check that we can cut crops the same way as the database; if not,
-  the exam is sound only.
+- Photos: all 15 have the normal photo from which the database cut its crops. The crop rule was recovered on 2027-01-01 and checked on
+  12 official materials: identical features for 9; for the other 3 some official crops come from another photo than the stored one.
+  So the photo part of the exam is fair.
 - 15 materials are few: report the differences with intervals, and expect weak p-values.
 
 ### W6. The rest
@@ -136,6 +137,20 @@ the photo; the gain over AI1 itself still has to be measured (W3b).
 5. Main question: **AI2 vs B4, raw LSD**, against both versions of B4 (Wilcoxon over materials, Holm over the two).
    Zhan's metrics and the correlation are secondary, Holm within each metric.
 6. The frozen M2 / AI1 results stay in the main table. Round 3 is a separate, labelled row.
+
+### Details, added 2027-01-01 before the first selection run
+
+- **Honest scoring:** in each fold the networks train on the training materials without *both* validation sets. Set 2 decides when to
+  stop and set 1 is scored, then the other way round. The kernel model needs no stopping set, so it also trains on the other set.
+- **Order of the choices:** (a) AI2 against AI1; (b) each option against plain AI2, at most one is taken (the better one, no
+  combination); (c) the kernel blend against the network chosen so far; (d) the playback of AI2.
+- **Playback rule (d):** the 70 / 30 mix is used only if its spectrogram RMSE is better on both sets and its correlation drops by at
+  most 0.05 on both, **and** if the clips stay as realistic as a set (KID × 1000 at most 5 higher, both sets together). Otherwise
+  the sound alone gives the time course. *The KID condition was added on 2027-01-01 before any selection score was computed:* a
+  rehearsal with barely trained networks showed that the mix can smooth the texture away (KID 93 against 20).
+- **Sound-only version:** the chosen model without the photo is run too, with no choices of its own. It is the like-for-like
+  comparison with Zhan, whose model also hears only the sound. S1 stays "not met" whatever it shows.
+- **Methods without sound input** (I1, B5) get the exact spectrum with noise, not the sound carrier: that would give them an extra input.
 
 ---
 
@@ -217,4 +232,29 @@ I found no paper that filters the contact sound with a learned vibration spectru
 | R3-B | Use the 15 new materials as a final exam, or as training data? | final exam |
 | R3-C | "Tar": keep it in the test? | yes, and report both with and without it |
 
-Pilot scripts are in `cache/pilots/` (not in git). They move to `analysis/step5_round3/` with W1.
+The pilot scripts of §1-2 are in `cache/pilots/` (not in git). Everything that counts was re-done with the tested code in
+`src/haptics/v3/` and `scripts/v3/`.
+
+---
+
+## 11. Result of the selection (2027-01-01, before any test run)
+
+Full table: `results/v3/selection.md`. Validation materials, honest scoring, all with the new playback.
+
+| Step | Question | raw LSD, set 1 / set 2 | Decision |
+|---|---|---|---|
+| a | AI2 against AI1 | 4.18 / 4.44 against 4.16 / 4.47 | **no**: no gain |
+| b | options of AI2 | not asked, because AI2 itself failed | — |
+| c | AI1 + kernel model against AI1 | **4.05 / 4.18** against 4.16 / 4.47; −0.21 dB, 95 % CI [−0.30, −0.13], p = 1e-6 | **yes** |
+| d | playback mix | only for AI2 | — |
+
+**Final model: AI1 + kernel model, played with the sound as the carrier.** Sound-only version: M2 + kernel model.
+
+- The network is the frozen AI1 from 2026-12-17; nothing was retrained. New are the kernel model and the playback.
+- The mix of two time courses would have failed anyway: KID × 1000 about 96 against 23.
+- **Not chosen, for the record:** AI2 trained with sped-up and slowed-down copies, plus the kernel model, was 0.09 dB better than the
+  final model on validation (95 % CI [−0.13, −0.04], p = 0.0007, uncorrected). The fixed order allowed options only if AI2 itself
+  passed, so it stays out of the test run. It is the first thing to try after 6 January.
+
+**Order from here:** commit → `test_run.py fit` and `report` → `exam.py`. Both scripts refuse to run with uncommitted code, a second time,
+or if training and test share material (unseen) or samples (seen).

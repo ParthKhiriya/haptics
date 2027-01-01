@@ -181,7 +181,7 @@ ambitious one that is not finished.
      - Metric check (docs/18 §6): silence wins waveform RMSE; about half of B4's spectrogram-RMSE lead comes from our noise texture.
        `analysis/step4_round2/` holds this check, the B4 refits and the figure script (figs. 11–16).
    - **2027-01-01:** deck updated for the 01-06 evaluation (39 slides, same source and build command; the 12-21 version is in git).
-   - **Round 3 plan (2027-01-01, `docs/19_round3_plan.md`, waiting for Parth's OK). Code freeze 2027-01-03 EOD (Parth).** Validation pilots only:
+   - **Round 3 plan (2027-01-01, `docs/19_round3_plan.md`, approved 2027-01-01). Code freeze 2027-01-03 EOD (Parth).** Validation pilots only:
      - Playing the **sound itself as the carrier**, filtered to AI1's spectrum (exact match, 0–1500 Hz, 60 % of its fluctuation): raw LSD
        3.92 → 3.78, spectrogram RMSE 0.335 → 0.246 (B4 0.256), envelope correlation 0.55 (B4 0.47); wrong sound: 0.01. No training.
        The same playback also helps B4 (4.17 / 0.250 / 0.56): always report both versions of B4.
@@ -190,6 +190,9 @@ ambitious one that is not finished.
        splits; gain over AI1 itself still open. Different stopping folds per network and training on the 15 extras: no clear gain.
      - 15 complete materials outside the official 184 (no shared recordings) → untouched final exam. Tar (C3_S1_M21) has the same
        recordings as the extra "polyaramids" (C3_S1_M20): one label is wrong.
+     - **Selection done (2027-01-01, `results/v3/selection.md`, docs/19 §11): final model = frozen AI1 + kernel model + sound-carrier playback**;
+       sound only = M2 + kernel. AI2 rejected by the fixed rule. Code: `src/haptics/v3/`, `scripts/v3/`. Next: Parth commits → one test
+       run (`test_run.py fit`, `report`) → one exam (`exam.py`). Never rerun them, never tune on the 15 exam materials.
    - **Next:** Parth / supervisor decide whether the time-varying AI1 goes into the experiment → update docs/12, 14, 15 →
      freeze for 01-06. Experiment software in parallel (teammate); still needs the actuator details from Parth.
 
