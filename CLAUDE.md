@@ -198,7 +198,11 @@ ambitious one that is not finished.
          SSIM is a tie; B4 as published is better on fluctuation error. Post hoc: S1 stays not met.
        - Timing gains come from the playback (every method gets correlation 0.57). Seen split: the kernel model does not help (3.47 vs AI1 3.39).
        - Exam (15 new materials): final 3.71, B4 4.45 / 4.31, better on 10 of 15, **not significant** (p_holm 0.11 / 0.14); M2 alone 3.72.
-     - Still open before the freeze: steel tip with the new playback, figures, docs 12 / 14 / 15, slides, full test suite.
+     - **Steel tip done once (2027-01-01, `scripts/v3/steel_tip.py`, `results/v3/steel/`, docs/20 §6).** Nothing chosen on steel data; never rerun.
+       - Unseen, raw LSD: final **5.29**, sound-only 5.60, B4 6.31 as published / 6.19 with our playback (p_holm 1e-8 / 1e-7). Most of the lead
+         was there in round 2 (AI1 5.52). Kernel step −0.12, not significant. B4 better on spectrogram RMSE and SPQI.
+       - Seen (20 materials): B4 4.62 / 4.52 is ahead of the final model (5.25, n.s.) and of sound-only (5.62, significant).
+     - Still open before the freeze: figures, docs 12 / 14 / 15, slides, full test suite.
    - **Next:** Parth / supervisor decide whether the time-varying AI1 goes into the experiment → update docs/12, 14, 15 →
      freeze for 01-06. Experiment software in parallel (teammate); still needs the actuator details from Parth.
 

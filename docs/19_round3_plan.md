@@ -1,6 +1,6 @@
 # 19 — Round 3: the last improvement round
 
-*Written 2027-01-01. **Code freeze: 2027-01-03, end of day.** BTP evaluation: 2027-01-06. Status: **approved by Parth 2027-01-01; test run and exam done the same day, results in `docs/20_round3_results.md`**.*
+*Written 2027-01-01. **Code freeze: 2027-01-03, end of day.** BTP evaluation: 2027-01-06. Status: **approved by Parth 2027-01-01; test run, exam and steel tip done the same day, results in `docs/20_round3_results.md`**.*
 
 All numbers in §1–2 are **pilots on validation materials**. No test material was scored. They show what is worth building; they
 are not results. S1 (not met), S2 (met) and S3 (met, fragile) do not change, and everything in this round is post hoc.
@@ -151,6 +151,22 @@ the photo; the gain over AI1 itself still has to be measured (W3b).
 - **Sound-only version:** the chosen model without the photo is run too, with no choices of its own. It is the like-for-like
   comparison with Zhan, whose model also hears only the sound. S1 stays "not met" whatever it shows.
 - **Methods without sound input** (I1, B5) get the exact spectrum with noise, not the sound carrier: that would give them an extra input.
+
+### Steel tip, added 2027-01-01 before the first steel number of round 3 was computed
+
+- **Nothing is chosen on steel data.** The choice made on the finger is carried over: network with photo + kernel model + sound
+  carrier, texture 0.6, equal weights. Networks and B4 are the saved round-2 steel fits (AI1m, M1, B4 with weak pairs). Only the kernel
+  model is fitted anew, on the steel training and validation recordings of each fold.
+- **The model and playback code is the committed one** (`src/haptics/v3/`, unchanged since `a42fddf`). The script refuses to run if it
+  was changed, and refuses a second run.
+- **Main question:** final steel model vs B4, as published and with our playback; raw LSD, unseen materials, Wilcoxon over materials,
+  Holm over the two. The sound-only version (M1 + kernel) gets the same two tests as a second family.
+- **Steps:** AI1m → with new playback → with kernel model (raw LSD, Holm over the two).
+- **Sound carrier or noise?** Steel sound and vibration are not coupled at any offset, so the correlation over time cannot be computed.
+  The carrier brings the *kind* of rhythm, not the right moments. Checked by playing the final spectrum both ways: fluctuation error
+  (one test) and KID. If the carrier is not better there, we say so.
+- **Secondary:** shape LSD, spectrogram RMSE and SSIM on the clips as stored (no alignment), fluctuation error; Holm within each metric.
+- Seen split: same tables, but only 20 materials, so weak evidence. Everything is reported, whatever it shows.
 
 ---
 

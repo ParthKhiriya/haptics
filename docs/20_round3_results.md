@@ -1,7 +1,8 @@
 # 20. Round 3: results
 
-Test run and exam on 2027-01-01, code and model choice committed before (`a42fddf`). Each was run once.
-Plan and rules: `docs/19`. Full tables: `results/v3/test/round3.md`, `results/v3/test/summary.md`, `results/v3/exam/exam.md`.
+Test run, exam and steel tip (§6) on 2027-01-01, each run once. Model choice, model code and playback were committed before (`a42fddf`);
+the steel script and its rules were written before the steel run, but committed after it.
+Plan and rules: `docs/19`. Full tables: `results/v3/test/round3.md`, `results/v3/test/summary.md`, `results/v3/exam/exam.md`, `results/v3/steel/steel.md`.
 
 **Status of the frozen criteria does not change:** S1 not met, S2 met, S3 met (fragile). Everything here is post hoc.
 
@@ -73,7 +74,7 @@ Lower is better for LSD, RMSE, KID; higher for SSIM and correlation.
 | AI1 with new playback | **3.39** |
 | Final model | 3.47 |
 
-- **The kernel model does not help on seen materials** (+0.08 dB, CI [−0.10, +0.26], not significant). It helps on new materials.
+- **The kernel model does not help on seen materials** (+0.08 dB, CI [−0.10, +0.26], not significant). It helped on the unseen test materials (§2).
 - Do not claim a win over Zhan here: B4 changes from fit to fit on this split (3.87 ± 0.21 dB over five fits, docs/18).
 - Unseen minus seen for the final model: +0.61 dB (AI1 with the same playback: +0.73).
 
@@ -114,21 +115,70 @@ No model or decision had used them. Trained on all 184, scored once: 71 recordin
 
 ---
 
-## 6. What we can claim on 6 January
+## 6. Steel tip
+
+Run once on 2027-01-01 (`scripts/v3/steel_tip.py`, tables in `results/v3/steel/steel.md`). Nothing was chosen on steel data: the choice made on
+the finger was carried over, and the comparisons were written into docs/19 §4 before the run. Networks and Zhan are the saved round-2
+steel fits. Steel sound and vibration were not recorded in step, so **no number here says anything about timing**.
+
+**184 unseen materials:**
+
+| Method | raw LSD | shape LSD | spectrogram RMSE | SSIM | fluctuation error | KID × 1000 |
+|---|---|---|---|---|---|---|
+| Another real recording | 3.36 | 2.30 | 0.299 | 0.432 | 0.75 | 0 |
+| Zhan, as published (trained on random pairs) | 6.31 | 3.25 | **0.309** | **0.259** | 1.20 | 182 |
+| Zhan with our playback | 6.19 | 3.16 | 0.335 | 0.228 | 0.98 | **28** |
+| AI1 before round 3 | 5.52 | 3.06 | 0.415 | 0.126 | 1.40 | 107 |
+| AI1 with our playback | 5.41 | 2.89 | 0.322 | 0.252 | **0.96** | 31 |
+| Sound-only version | 5.60 | 3.04 | 0.326 | 0.221 | 0.98 | 31 |
+| **Final model** | **5.29** | **2.84** | 0.319 | 0.239 | 0.97 | 32 |
+
+| Raw LSD | Difference [95 % CI] | p (Holm) | Materials where ours is better |
+|---|---|---|---|
+| Final vs Zhan as published | −1.02 dB [−1.36, −0.69] | 1e-8 | 126 / 184 |
+| Final vs Zhan with our playback | −0.90 dB [−1.23, −0.57] | 1e-7 | 121 / 184 |
+| Sound-only vs Zhan as published | −0.71 dB [−1.05, −0.38] | 1e-4 | 116 / 184 |
+| Sound-only vs Zhan with our playback | −0.60 dB [−0.93, −0.26] | 9e-4 | 111 / 184 |
+
+- **Most of this lead is not new.** AI1 was already 0.79 dB ahead of Zhan in round 2. Round 3 adds 0.23 dB: playback −0.11 (p 2e-23),
+  kernel model −0.12 [−0.27, +0.04], **not significant** (p 0.07).
+- **The sound carrier helps here too, although it cannot bring the right moments.** Same spectrum, sound instead of noise: fluctuation error
+  0.97 vs 1.33 dB (p 7e-17), KID 32 vs 39. It brings the right *kind* of rhythm.
+- **Zhan as published stays better on spectrogram RMSE** (0.309 vs 0.319, p 0.0015) and on SPQI. SSIM is a tie. With our playback, Zhan has the
+  better classifier top-5 (12 % vs 5 %; real recordings 79 %).
+- **Much harder than the finger:** 5.29 dB against 3.94, while a second real recording is closer with the steel tip (3.36 against 3.99).
+  22 materials are above 8 dB (AI1 before: 30, Zhan: 48).
+
+**Seen materials (only 20, weak evidence): Zhan is ahead.**
+
+| Method | raw LSD |
+|---|---|
+| Zhan as published / with our playback | 4.62 / **4.52** |
+| AI1 with our playback | 4.71 |
+| Final model | 5.25 |
+| Sound-only version | 5.62 |
+
+- Final vs Zhan: +0.63 and +0.73 dB, not significant (p 0.11, 0.07). Sound-only vs Zhan: +1.00 and +1.10 dB, **significant** (p 0.005, 0.002).
+- The kernel model looks harmful on seen materials, as with the finger (+0.54 dB here, p 0.18).
+
+---
+
+## 7. What we can claim on 6 January
 
 1. On 184 unseen materials, our final model has a lower raw LSD than Zhan's method, by 0.50 dB, and by 0.38 dB when Zhan gets our playback too.
    This also holds with sound only. (Post hoc; S1 stays "not met".)
 2. Playing the sound itself, filtered to the predicted spectrum, gives the vibration a realistic course over time without any training.
    It helps every method, including Zhan's.
 3. On 15 materials nobody had touched, the advantage has the same direction (10 of 15) but is not significant.
+4. With the steel tip, on unseen materials, the raw-LSD advantage over Zhan holds and is larger (1.02 dB; 0.90 dB with our playback). Most of it
+   was there in round 2. Timing cannot be judged, and on seen materials Zhan is ahead.
 
 Not to claim: that we beat Zhan on every metric; that the output is as good as a real recording; that people will feel the difference. Only
 the experiment can show the last one.
 
 ---
 
-## 7. Open until the code freeze (3 January, end of day)
+## 8. Open until the code freeze (3 January, end of day)
 
-- Steel tip with the new playback (docs/19 W6).
 - Figures, docs 12, 14, 15 and the slides with these results.
 - Full test suite once more before the freeze.
